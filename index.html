@@ -283,7 +283,7 @@ var EVI={
 };
 var BADGE={tentacle:'kraken',abyss:'abyssal',golden:'gold',legend:'legend',leviathan:'leviathan'};
 var FORCE={};
-function rollEvent(L,er){var u=er(),acc=0;for(var i=0;i<EVT.length;i++){var e=EVT[i];if(L<e.min||L>e.max)continue;if(e.need==='mist'&&!save.mistakes.length)continue;acc+=e.w;if(u<acc)return e.k}return null}
+function rollEvent(L,er,noTwin){var u=er(),acc=0;for(var i=0;i<EVT.length;i++){var e=EVT[i];if(L<e.min||L>e.max)continue;if(e.need==='mist'&&(noTwin||!save.mistakes.length))continue;acc+=e.w;if(u<acc)return e.k}return null}
 
 function makeStage(L,ev,pr,er,free,used){
  var s={lvl:L,ev:ev,mult:1,noHints:false,free:0,penalty:0,bet:0,drag:0,okc:0,probs:[]};
@@ -313,7 +313,7 @@ function buildStages(kind){
  var free=kind==='free',seed=parseInt(dayKey().replace(/-/g,''),10);
  var pr=free?Math.random:mulberry(seed),er=free?Math.random:mulberry(seed*31+7);
  var used={},st=[],cnt=0,L=1;
- while(L<=6){var ev=FORCE[L]||((L>=2&&cnt<2)?rollEvent(L,er):null);
+ while(L<=6){var ev=FORCE[L]||((L>=2&&cnt<2)?rollEvent(L,er,!free):null);
   var s=makeStage(L,ev,pr,er,free,used);if(s.ev)cnt++;st.push(s);L+=s.ev==='whirl'?2:1}
  st.push(makeStage(7,'leviathan',pr,er,free,used));
  return st}
