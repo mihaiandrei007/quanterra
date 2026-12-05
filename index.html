@@ -1,0 +1,1247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b3a5b">
+<meta name="description" content="Quanterra: a daily dive through probability problems. 7 levels, no timer.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Quanterra">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Quanterra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{--px:'VT323',ui-monospace,Menlo,Consolas,monospace;--pink:#ff8fb1;--cyan:#6fe3f0;--gold:#ffd23f;--cream:#f4fbff;--mute:#9fd6ea}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;height:100dvh;margin:0;background:#06111c;color:var(--cream);font-family:var(--px);overscroll-behavior:none}
+button,input{font-family:var(--px)}
+#app{position:relative;height:100%;max-width:560px;margin:0 auto;overflow:hidden;background:#a9d3e6;-webkit-user-select:none;user-select:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block}
+.layer{position:absolute;inset:0;padding:calc(20px + env(safe-area-inset-top)) 20px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;transition:opacity .6s,transform .6s}
+#start{align-items:center;justify-content:space-between;z-index:5}
+#start.off{opacity:0;pointer-events:none;transform:translateY(-10px)}
+.logo{position:relative;isolation:isolate;margin:7vh 0 0;font-weight:400;font-size:clamp(46px,16vw,96px);line-height:.8;text-align:center;letter-spacing:4px;color:#fff;animation:bob 3.4s ease-in-out infinite}
+.logo::before,.logo::after{content:attr(data-t);position:absolute;inset:0;white-space:pre-line}
+.logo::before{color:var(--pink);transform:translate(-3px,3px);z-index:-1}
+.logo::after{color:var(--cyan);transform:translate(3px,-3px);z-index:-2}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.tag{margin:16px 0 0;font-size:26px;color:#0c3a5b;text-align:center;letter-spacing:3px}
+.bottom{width:100%;display:flex;flex-direction:column;gap:14px;align-items:center}
+.stats{margin:0;font-size:23px;color:#d8f3ff;letter-spacing:1px;text-align:center}
+.stats b{font-weight:400;color:var(--gold)}
+.pxbtn{font-size:27px;letter-spacing:1px;background:#3a5566;color:#e8f6ff;border:2px solid #a9d3e6;padding:8px 18px;cursor:pointer;box-shadow:inset -3px -3px 0 #243845,inset 3px 3px 0 #54758a;transition:transform .08s,filter .15s;-webkit-tap-highlight-color:transparent}
+.pxbtn:hover{filter:brightness(1.12)}
+.pxbtn:active{transform:translateY(2px)}
+.pxbtn:focus-visible,input:focus-visible,.lnk:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pxbtn.gold{background:#c99a00;border-color:#ffe28a;color:#fff7d6;box-shadow:inset -3px -3px 0 #8f6b00,inset 3px 3px 0 #e8b923}
+.pxbtn.wide{width:100%}
+.pxbtn.big{font-size:34px;padding:12px 38px;animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.035)}}
+.lnk{background:none;border:0;color:var(--mute);font-size:23px;letter-spacing:1px;text-decoration:underline;text-underline-offset:4px;padding:6px 8px;cursor:pointer}
+.lnk:hover{color:#fff}
+.links{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
+.hud{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .6s;padding:calc(16px + env(safe-area-inset-top)) 18px 0}
+.hud.on{opacity:1}
+.hrow{display:flex;justify-content:space-between;align-items:center;font-size:30px;letter-spacing:1px;color:#fff;text-shadow:2px 2px 0 rgba(0,20,40,.5)}
+.rgt{display:flex;align-items:center;gap:10px}
+#hSh{display:flex;gap:4px;align-items:center}
+#hSh svg{animation:shin .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes shin{from{transform:scale(0)}}
+#pips{display:flex;gap:6px}
+#pips i{width:12px;height:12px;background:rgba(244,251,255,.28);transition:background .4s,transform .4s}
+#pips i.d{background:var(--gold)}
+#pips i.c{background:#fff;transform:scale(1.25)}
+.track{position:absolute;left:18px;top:70px;bottom:46%;width:3px;background:rgba(216,243,255,.3)}
+#mk{position:absolute;left:-5px;width:13px;height:7px;background:var(--gold);transform:translateY(-3px)}
+#dl{position:absolute;left:22px;top:-9px;white-space:nowrap;font-size:24px;color:#fff;text-shadow:2px 2px 0 rgba(0,20,40,.5)}
+.card{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-height:62%;overflow:auto;background:rgba(10,36,60,.96);border:2px solid #4aa3c7;padding:16px;z-index:6;transform:translateY(125%);transition:transform .6s cubic-bezier(.2,.9,.25,1.04),border-color .3s;-webkit-user-select:text;user-select:text}
+.card.up{transform:none}
+.card.ev{border-color:var(--c,#4aa3c7)}
+.card.ok{border-color:#6fe39a}
+.card.bad{animation:shake .42s}
+@keyframes shake{20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+.etag{display:inline-block;margin:0 0 8px;padding:0 9px;font-size:21px;letter-spacing:2px;text-transform:uppercase;color:var(--c,#fff);border:2px solid var(--c,#fff);background:rgba(0,0,0,.25)}
+.chip{font-size:20px;color:var(--mute);letter-spacing:2px;text-transform:uppercase;margin-bottom:6px}
+#ctext{margin:0 0 14px;font-size:28px;line-height:1.12;color:#fff}
+#chints{margin:0 0 12px;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+#chints li{font-size:23px;line-height:1.1;color:#ffe9a8;animation:fadein .5s}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}}
+.row{display:flex;gap:10px;margin-bottom:8px}
+#cin{flex:1;min-width:0;font-size:28px;background:#06192b;border:2px solid #4aa3c7;color:#fff;padding:4px 12px}
+.msg{min-height:24px;font-size:23px;line-height:1.1;margin-bottom:4px}
+.msg.err{color:#ff9a9a}.msg.good{color:#8cf0b0}
+.mini{display:flex;justify-content:space-between}
+.sol{font-size:23px;line-height:1.12;color:#d8f3ff;padding:2px 0 14px}
+.lvl{position:absolute;left:0;right:0;top:17%;text-align:center;z-index:4;font-size:42px;letter-spacing:4px;color:#fff;text-shadow:3px 3px 0 rgba(0,20,40,.55);opacity:0;pointer-events:none}
+.lvl.on{animation:lvlin 2.3s forwards}
+@keyframes lvlin{0%{opacity:0;transform:translateY(14px) scale(.9)}18%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
+.evt{position:absolute;left:0;right:0;top:14%;z-index:4;text-align:center;pointer-events:none;opacity:0;padding:0 14px}
+.evt .t{font-size:clamp(40px,12.5vw,60px);letter-spacing:5px;line-height:.95;color:var(--c,#fff);text-shadow:3px 3px 0 rgba(0,20,40,.65),0 0 22px var(--c,#fff)}
+.evt .s{margin-top:10px;font-size:25px;letter-spacing:2px;color:#f4fbff;text-shadow:2px 2px 0 rgba(0,20,40,.7)}
+.evt .bar{height:3px;width:0;margin:12px auto 0;background:var(--c,#fff);box-shadow:0 0 10px var(--c,#fff)}
+.evt.on{animation:evin 3.1s forwards}
+.evt.on .bar{animation:barw 3.1s forwards}
+@keyframes evin{0%{opacity:0;transform:translateY(18px) scale(.9)}12%{opacity:1;transform:scale(1.04)}20%{transform:none}76%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+@keyframes barw{0%{width:0}22%{width:120px}76%{width:120px}100%{width:240px}}
+.pop{position:absolute;left:50%;top:30%;z-index:7;font-size:54px;color:var(--gold);text-shadow:3px 3px 0 rgba(0,20,40,.65);transform:translateX(-50%);opacity:0;pointer-events:none;white-space:nowrap}
+.pop.on{animation:floatup 1.3s ease-out forwards}
+@keyframes floatup{0%{opacity:0;transform:translate(-50%,16px) scale(.7)}20%{opacity:1;transform:translate(-50%,0) scale(1.15)}100%{opacity:0;transform:translate(-50%,-48px) scale(1)}}
+.fishb{position:absolute;left:50%;top:22%;z-index:7;text-align:center;pointer-events:none;opacity:0;transform:translate(-50%,-50%) scale(0)}
+.fishb.on{animation:fpop 2.1s forwards}
+.fishb .nm{font-size:28px;letter-spacing:3px;color:#fff;text-transform:uppercase;text-shadow:2px 2px 0 rgba(0,20,40,.65);margin-top:8px}
+.fishb .ring{display:inline-block;padding:14px 22px;background:rgba(10,36,60,.85);border:2px solid var(--gold)}
+@keyframes fpop{0%{opacity:0;transform:translate(-50%,-50%) scale(0) rotate(-8deg)}14%{opacity:1;transform:translate(-50%,-50%) scale(1.25) rotate(3deg)}24%{transform:translate(-50%,-50%) scale(1) rotate(0)}85%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-62%) scale(.9)}}
+.overlay{background:rgba(5,15,30,.94);opacity:0;pointer-events:none;z-index:8;overflow:auto;align-items:center}
+.overlay.on{opacity:1;pointer-events:auto}
+.overlay h2{font-weight:400;font-size:40px;margin:10px 0 0;color:#fff;letter-spacing:3px;text-align:center;line-height:1;text-transform:uppercase}
+.overlay .big{font-size:76px;color:var(--gold);line-height:1;margin:6px 0}
+.overlay p{margin:2px 0;font-size:24px;color:var(--mute);text-align:center;letter-spacing:1px}
+.fishrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:20px 0 14px}
+.fishrow>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;width:70px;font-size:18px;text-align:center;line-height:1;color:var(--mute);animation:fadein .6s backwards}
+.col{width:100%;max-width:500px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.list{width:100%;display:flex;flex-direction:column;gap:12px;margin:8px 0}
+.item{border:2px solid #2a6a92;background:rgba(10,36,60,.7);padding:12px}
+.item .t{font-size:23px;line-height:1.12;color:#fff}
+.item .s{font-size:22px;line-height:1.12;color:#ffe9a8;margin-top:8px}
+.item .lnk{padding:6px 0;margin-top:4px}
+#bj{margin-bottom:8px}
+.bjrow{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.bjl{flex:0 0 78px;font-size:22px;color:var(--mute);letter-spacing:1px;line-height:1}
+.bjl b{display:block;font-weight:400;font-size:36px;color:#fff}
+.hand{display:flex;gap:6px;flex-wrap:wrap;min-height:54px}
+.pc{width:38px;height:54px;background:#f6f6f0;color:#1a1a22;border:2px solid #0b2a44;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:.85}
+.pc.new{animation:deal .35s cubic-bezier(.2,1.2,.4,1) backwards}
+.pc b{font-weight:400;font-size:26px}.pc i{font-style:normal;font-size:22px}
+.pc.red{color:#d8324a}
+.pc.back{background:repeating-linear-gradient(45deg,#2a5f9a 0 4px,#1f4a7a 4px 8px);border-color:#9fd6ea}
+@keyframes deal{from{transform:translateY(-34px) rotate(-12deg);opacity:0}}
+#demo{position:fixed;left:8px;top:8px;z-index:50;width:176px;max-height:calc(100% - 16px);overflow:auto;background:rgba(6,17,28,.92);border:2px solid #4aa3c7;padding:8px;display:none;flex-direction:column;gap:5px;font-family:var(--px)}
+#demo.on{display:flex}
+#demo h3{margin:0 0 2px;font-weight:400;font-size:24px;letter-spacing:2px;color:#fff}
+#demo button{font-size:21px;text-align:left;padding:2px 8px;cursor:pointer;background:rgba(255,255,255,.06);color:var(--c,#fff);border:2px solid var(--c,#4aa3c7);letter-spacing:1px}
+#demo button:hover,#demo button.cur{background:rgba(255,255,255,.2)}
+#demo .sp{display:flex;gap:5px}#demo .sp button{flex:1;text-align:center;color:#fff;--c:#4aa3c7}
+#demo .sp button.cur{background:#4aa3c7;color:#06111c}
+#demo label{font-size:20px;color:var(--mute);display:flex;gap:6px;align-items:center;cursor:pointer}
+#demo .gh{font-size:19px;color:var(--mute);letter-spacing:2px;text-transform:uppercase;margin-top:6px}
+#demo .hd{display:none}
+#dShow{position:fixed;left:8px;top:8px;z-index:50;display:none;font:22px var(--px);background:rgba(6,17,28,.92);color:#fff;border:2px solid #4aa3c7;padding:2px 10px;cursor:pointer}
+#dShow.on{display:block}
+@media (max-width:820px){#demo{left:0;right:0;top:auto;bottom:0;width:auto;max-height:40%;flex-direction:row;flex-wrap:wrap;border-width:2px 0 0;padding:6px}#demo h3,#demo .gh,#demo .nt,#demo .sp,#demo label{flex:0 0 100%}#demo .hd{display:block}#demo button{font-size:19px}}
+#demo .nt{font-size:18px;color:var(--mute);line-height:1.05}
+@media (prefers-reduced-motion:reduce){.logo,.pxbtn.big{animation:none}}
+</style>
+</head>
+<body>
+<div id="app">
+<canvas id="cv"></canvas>
+
+<section id="start" class="layer">
+  <div>
+    <h1 class="logo" data-t="QUANTERRA">QUANTERRA</h1>
+    <p class="tag">the daily dive</p>
+  </div>
+  <div class="bottom">
+    <p class="stats" id="sStats"></p>
+    <button id="bGo" class="pxbtn gold big">Dive in</button>
+    <div class="links"><button id="bFree" class="lnk">free dive</button><button id="bBook" class="lnk">mistake book</button></div>
+  </div>
+</section>
+
+<div id="hud" class="hud">
+  <div class="hrow"><div id="pips"></div><span class="rgt"><span id="hSh"></span><span id="hScore">0</span></span></div>
+  <div class="track"><div id="mk"><span id="dl">0 m</span></div></div>
+</div>
+
+<div id="lvl" class="lvl"></div>
+<div id="evt" class="evt"><div class="t" id="evT"></div><div class="s" id="evS"></div><div class="bar"></div></div>
+<div id="pop" class="pop"></div>
+<div id="fishb" class="fishb"></div>
+
+<section id="card" class="card" aria-live="polite">
+  <div class="etag" id="etag" hidden></div>
+  <div class="chip" id="cchip"></div>
+  <p id="ctext"></p>
+  <ul id="chints"></ul>
+  <div id="bj" hidden>
+    <div class="bjrow"><span class="bjl" id="bjDL"></span><div class="hand" id="bjD"></div></div>
+    <div class="bjrow"><span class="bjl" id="bjPL"></span><div class="hand" id="bjP"></div></div>
+    <div class="row" id="bjBtns"><button id="bjHit" class="pxbtn gold">Hit</button><button id="bjStay" class="pxbtn">Stay</button></div>
+    <div id="bjMsg" class="msg"></div>
+    <button id="bjGo" class="pxbtn gold wide" hidden>Face the question</button>
+  </div>
+  <div class="row" id="betrow" hidden><button id="bBet" class="pxbtn gold">Bet</button><button id="bSafe" class="pxbtn">Play safe</button></div>
+  <div class="row" id="crow"><input id="cin" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer" placeholder="1/8 or 0.125"><button id="cok" class="pxbtn gold">Check</button></div>
+  <div id="cmsg" class="msg" role="status"></div>
+  <div class="mini" id="cbtns"><button id="chint" class="lnk">hint 1/2</button><button id="cgive" class="lnk">I don't know</button></div>
+  <div id="csol" class="sol" hidden></div>
+  <button id="cnext" class="pxbtn gold wide" hidden>Go deeper</button>
+</section>
+
+<section id="end" class="layer overlay">
+  <div class="col">
+    <h2 id="eTitle">Dive complete</h2>
+    <div class="big" id="eScore">0</div>
+    <p id="eSub"></p>
+    <div class="fishrow" id="eFish"></div>
+    <p id="eNote"></p>
+    <p id="eEv"></p>
+    <button id="eFree" class="pxbtn gold">Dive again</button>
+    <div class="links"><button id="eBook" class="lnk">mistake book</button><button id="eCopy" class="lnk">copy result</button><button id="eHome" class="lnk">surface</button></div>
+  </div>
+</section>
+
+<section id="book" class="layer overlay">
+  <div class="col">
+    <h2>Mistake book</h2>
+    <p id="bSub"></p>
+    <div class="list" id="bList"></div>
+    <button id="bRedo" class="pxbtn gold">Redo mistakes</button>
+    <button id="bBack" class="lnk">back</button>
+  </div>
+</section>
+</div>
+
+<script>
+(function(){
+'use strict';
+var BANK=[{"id": "dice-sum7", "lvl": 1, "pool": "main", "topic": "probability", "text": "You roll 2 fair dice. What is the probability that the sum is 7?", "kind": "real", "ans": 0.16666666666666666, "frac": "1/6", "hints": ["How many ordered pairs (first die, second die) are there in total?", "List the pairs that sum to 7: (1,6), (2,5), …"], "sol": "6 favorable pairs out of 36: 6/36 = 1/6."}, {"id": "coin-3-two-heads", "lvl": 1, "pool": "main", "topic": "probability", "text": "You flip a fair coin 3 times. What is the probability of exactly 2 heads?", "kind": "real", "ans": 0.375, "frac": "3/8", "hints": ["How many sequences of 3 flips are there? 2·2·2.", "In how many of them are there exactly 2 heads? Choose the positions of the 2 heads: C(3,2)."], "sol": "C(3,2) = 3 favorable sequences out of 8: 3/8."}, {"id": "urn-3r-2b", "lvl": 1, "pool": "main", "topic": "combinatorics", "text": "An urn has 3 red and 2 blue balls. You draw 2 balls at once. What is the probability that both are red?", "kind": "real", "ans": 0.3, "frac": "3/10", "hints": ["How many unordered pairs of balls are there in total? C(5,2).", "How many pairs are chosen only from the 3 red balls?"], "sol": "C(3,2)/C(5,2) = 3/10."}, {"id": "ev-coin-2-1", "lvl": 1, "pool": "main", "topic": "expected value", "text": "You flip a fair coin: heads wins $2, tails loses $1. What is your average gain per flip (in dollars)?", "kind": "real", "ans": 0.5, "frac": "1/2", "hints": ["Expected value = sum of payoff × probability.", "(1/2)·2 + (1/2)·(−1)"], "sol": "1 − 0.5 = $0.50 per flip."}, {"id": "committee-girl", "lvl": 2, "pool": "main", "topic": "combinatorics", "text": "A group has 6 boys and 4 girls. You pick a committee of 3 people. How many committees include at least one girl?", "kind": "int", "ans": 100.0, "frac": "100", "hints": ["How many committees are there in total? C(10,3).", "Use the complement: committees with no girl, i.e. only boys."], "sol": "C(10,3) − C(6,3) = 120 − 20 = 100."}, {"id": "anagrams-ananas", "lvl": 2, "pool": "main", "topic": "combinatorics", "text": "How many different “words” (even meaningless ones) can you make using all the letters of ANANAS?", "kind": "int", "ans": 60.0, "frac": "60", "hints": ["6! would count every order if the letters were labeled.", "Divide by 3! for the three A's and by 2! for the two N's."], "sol": "6!/(3!·2!) = 720/12 = 60."}, {"id": "dice-one-six", "lvl": 2, "pool": "main", "topic": "probability", "text": "You roll 2 fair dice. What is the probability of getting at least one 6?", "kind": "real", "ans": 0.3055555555555556, "frac": "11/36", "hints": ["Use the complement: no 6 at all.", "Pairs with no 6: 5·5."], "sol": "1 − 25/36 = 11/36."}, {"id": "cards-one-ace", "lvl": 3, "pool": "main", "topic": "combinatorics", "text": "You draw 2 cards from a 52-card deck. What is the probability of at least one ace?", "kind": "real", "ans": 0.1493212669683258, "frac": "33/221", "hints": ["Use the complement: neither card is an ace. How many cards do you choose from then?", "Pairs with no ace: C(48,2). Total: C(52,2)."], "sol": "1 − C(48,2)/C(52,2) = 1 − 1128/1326 = 198/1326 = 33/221."}, {"id": "dice-sum10-even", "lvl": 3, "pool": "main", "topic": "conditional probability", "text": "You roll 2 dice. You know their sum is 10. What is the probability that both dice are even?", "kind": "real", "ans": 0.6666666666666666, "frac": "2/3", "hints": ["Narrow the cases: how many ordered pairs sum to 10?", "Of those, in how many are both dice even?"], "sol": "Pairs summing to 10: (4,6), (5,5), (6,4). Two have both even: 2/3."}, {"id": "digits-odd", "lvl": 3, "pool": "main", "topic": "combinatorics", "text": "How many 3-digit numbers with all digits different are odd? (The first digit cannot be 0.)", "kind": "int", "ans": 320.0, "frac": "320", "hints": ["The last digit decides parity: 1, 3, 5, 7 or 9. How many choices?", "The first digit can't be 0 or the last digit. The middle one: anything left, including 0."], "sol": "5 · 8 · 8 = 320."}, {"id": "digits-div5", "lvl": 4, "pool": "main", "topic": "combinatorics", "text": "How many 4-digit numbers with all digits different are divisible by 5?", "kind": "int", "ans": 952.0, "frac": "952", "hints": ["The last digit is 0 or 5. Count the two cases separately.", "Last digit 0: 9·8·7. Last digit 5: the first digit can be neither 0 nor 5."], "sol": "9·8·7 + 8·8·7 = 504 + 448 = 952."}, {"id": "stars-bars-4", "lvl": 4, "pool": "main", "topic": "combinatorics", "text": "How many solutions in non-negative integers (0, 1, 2, …) does x + y + z + w = 7 have?", "kind": "int", "ans": 120.0, "frac": "120", "hints": ["Draw 7 stars and bars that split them into 4 groups.", "3 bars + 7 stars = 10 symbols. Choose where the bars go."], "sol": "C(10,3) = 120."}, {"id": "var-5-dice", "lvl": 4, "pool": "main", "topic": "variance", "text": "You roll 5 fair dice, independently. What is the variance of the sum of the 5 results?", "kind": "real", "ans": 14.583333333333334, "frac": "175/12", "hints": ["Variance of one die: E[X²] − (E[X])² = 35/12.", "For independent variables, variances add."], "sol": "5 · 35/12 = 175/12 ≈ 14.58."}, {"id": "var-coin-game", "lvl": 4, "pool": "main", "topic": "variance", "text": "A fair coin game: heads +$2, tails −$1. After 10 independent flips, what is the variance of your total winnings?", "kind": "real", "ans": 22.5, "frac": "45/2", "hints": ["Variance per flip: E[X²] − (E[X])². What is E[X]?", "E[X²] = (4+1)/2 = 2.5 and E[X] = 0.5, so Var = 2.25. Then ×10."], "sol": "2.5 − 0.25 = 2.25 per flip; 10 · 2.25 = 22.5."}, {"id": "binom-0.6-exact3", "lvl": 5, "pool": "main", "topic": "binomial", "text": "You take 5 free throws, each made with probability 0.6, independently. What is the probability of making exactly 3?", "kind": "real", "ans": 0.3456, "frac": "216/625", "hints": ["Every order with 3 makes and 2 misses has the same probability.", "How many orders? C(5,3). Probability of one order: 0.6³ · 0.4²."], "sol": "10 · 0.216 · 0.16 = 0.3456."}, {"id": "distinct-faces-6", "lvl": 5, "pool": "main", "topic": "expected value", "text": "A fair die is rolled 6 times. What is the average number of different faces that show up?", "kind": "real", "ans": 3.9906121399176953, "frac": "31031/7776", "hints": ["Use an indicator variable for each face: does it show up at least once?", "P(a face shows up) = 1 − (5/6)⁶. Add over the 6 faces (linearity of expectation)."], "sol": "6 · (1 − (5/6)⁶) = 31031/7776 ≈ 3.99."}, {"id": "urn-cond-4r6b", "lvl": 5, "pool": "main", "topic": "conditional probability", "text": "An urn has 4 red and 6 blue balls. You draw 2 balls one after another, without replacement. You know the second one is blue. What is the probability that the first one was red?", "kind": "real", "ans": 0.4444444444444444, "frac": "4/9", "hints": ["Narrow the cases: the second is blue. What is P(second is blue)?", "P(first red and second blue) = (4/10)(6/9). Divide by P(second is blue)."], "sol": "(24/90) / (6/10) = 4/9."}, {"id": "max-2-dice", "lvl": 5, "pool": "main", "topic": "expected value", "text": "You roll 2 dice. What is the expected value of the larger of the two results?", "kind": "real", "ans": 4.472222222222222, "frac": "161/36", "hints": ["P(max ≤ k) = (k/6)² for k = 1…6.", "P(max = k) = (2k − 1)/36. Then Σ k · P(max = k)."], "sol": "Σ k(2k − 1)/36 = 161/36 ≈ 4.47."}, {"id": "birthday-5", "lvl": 5, "pool": "main", "topic": "combinatorics", "text": "Five people are picked at random (365 equally likely birthdays). What is the probability that at least two share a birthday?", "kind": "real", "ans": 0.02713557369979359, "frac": "481626601/17748900625", "hints": ["Use the complement: all 5 birthdays are different.", "First person: 365 options, second: 364, … Divide by 365⁵."], "sol": "1 − (365·364·363·362·361)/365⁵ ≈ 0.0271.", "iv": 1}, {"id": "ruin-3-5", "lvl": 6, "pool": "main", "topic": "expected value", "text": "You start with $3. Each step you win or lose $1 with probability 1/2. You stop when you reach $0 or $5. What is the probability you stop at $5?", "kind": "real", "ans": 0.6, "frac": "3/5", "hints": ["The game is fair: your expected total never changes along the way.", "You end at 5 with probability p or at 0 with 1 − p, and the average must be 3."], "sol": "5p + 0·(1 − p) = 3, so p = 3/5.", "iv": 1}, {"id": "mm-die-3-4", "lvl": 6, "pool": "main", "topic": "market making", "text": "A contract pays the value of a fair die (1–6). You are the market maker and quote bid 3 / ask 4. An informed client only knows whether the die is ≥ 4. What fraction q of informed clients brings your average profit to 0? (The rest are random clients.)", "kind": "real", "ans": 0.3333333333333333, "frac": "1/3", "hints": ["True value if the die is ≥ 4: the average of 4, 5, 6. Otherwise: the average of 1, 2, 3. Compare with bid and ask.", "Loss on an informed client: 5 − 4 or 3 − 2. Gain on a random client: half the spread. Then (1 − q)·gain = q·loss."], "sol": "Gain 0.5 on a random client, loss 1 on an informed one: (1 − q)·0.5 = q·1, so q = 1/3.", "iv": 1}, {"id": "round-table-7", "lvl": 6, "pool": "main", "topic": "combinatorics", "text": "Seven people sit around a round table (two seatings that differ by a rotation count as the same). In how many ways can they sit if Ana and Bogdan must be neighbors?", "kind": "int", "ans": 240.0, "frac": "240", "hints": ["Treat Ana and Bogdan as one block. How many objects are around the table?", "(6 − 1)! arrangements of the 6 objects, ×2 for AB or BA inside the block."], "sol": "5! · 2 = 240."}, {"id": "tuesday-boy", "lvl": 7, "pool": "main", "topic": "conditional probability", "text": "A family has two children. You know at least one is a boy born on a Tuesday. What is the probability that both are boys?", "kind": "real", "ans": 0.48148148148148145, "frac": "13/27", "hints": ["One child has 14 equally likely types (boy/girl × 7 days). How many ordered pairs are there?", "Complement: pairs with no Tuesday boy: 13 · 13 out of 14 · 14. Then count the favorable ones too."], "sol": "27 pairs have at least one Tuesday boy; in 13 of them both are boys: 13/27.", "iv": 1}, {"id": "bayes-test", "lvl": 7, "pool": "main", "topic": "conditional probability", "text": "A disease test: 1% of people are sick, the test catches 90% of the sick and gives a false positive for 9% of the healthy. You test positive. What is the probability you are sick?", "kind": "real", "ans": 0.09174311926605505, "frac": "10/109", "hints": ["Imagine 10,000 people: how many sick, how many healthy?", "Positives: 90 sick + 891 healthy. Of the positives, how many are sick?"], "sol": "90/(90 + 891) = 90/981 = 10/109 ≈ 9.2%.", "iv": 1}, {"id": "coupon-die", "lvl": 7, "pool": "main", "topic": "expected value", "text": "On average, how many rolls of a die does it take until all 6 faces have appeared at least once?", "kind": "real", "ans": 14.7, "frac": "147/10", "hints": ["Split into stages: once you have k different faces, how long until a new one?", "With k faces seen, a new face has probability (6 − k)/6, so the wait is 6/(6 − k). Add the stages."], "sol": "6·(1 + 1/2 + 1/3 + 1/4 + 1/5 + 1/6) = 14.7.", "iv": 1}, {"id": "gift-tails", "lvl": 1, "pool": "gift", "topic": "probability", "text": "You flip one fair coin. What is the probability of tails?", "kind": "real", "ans": 0.5, "frac": "1/2", "hints": ["Two equally likely outcomes.", "One of them is tails."], "sol": "1/2."}, {"id": "gift-die-5plus", "lvl": 1, "pool": "gift", "topic": "probability", "text": "You roll one fair die. What is the probability that the result is 5 or more?", "kind": "real", "ans": 0.3333333333333333, "frac": "1/3", "hints": ["Which faces count?", "5 and 6."], "sol": "2 faces out of 6: 1/3."}, {"id": "gift-15-of-80", "lvl": 1, "pool": "gift", "topic": "mental math", "text": "What is 15% of 80?", "kind": "int", "ans": 12.0, "frac": "12", "hints": ["10% of 80 is 8.", "5% of 80 is half of that."], "sol": "8 + 4 = 12."}, {"id": "gift-two-coins-same", "lvl": 1, "pool": "gift", "topic": "probability", "text": "You flip two fair coins. What is the probability that they show the same face?", "kind": "real", "ans": 0.5, "frac": "1/2", "hints": ["List HH, HT, TH, TT.", "Which of them match?"], "sol": "HH and TT: 2/4 = 1/2."}, {"id": "gift-face-card", "lvl": 1, "pool": "gift", "topic": "probability", "text": "You draw one card from a 52-card deck. What is the probability that it is a jack, queen or king?", "kind": "real", "ans": 0.23076923076923078, "frac": "3/13", "hints": ["How many cards of each rank?", "3 ranks × 4 suits."], "sol": "12/52 = 3/13."}, {"id": "gift-ev-die", "lvl": 1, "pool": "gift", "topic": "expected value", "text": "What is the expected value of one roll of a fair die?", "kind": "real", "ans": 3.5, "frac": "7/2", "hints": ["Average of 1, 2, 3, 4, 5, 6.", "Sum is 21."], "sol": "21/6 = 3.5."}, {"id": "coin-2-one-head", "lvl": 1, "pool": "main", "topic": "probability", "text": "You flip a fair coin twice. What is the probability of getting at least one head?", "kind": "real", "ans": 0.75, "frac": "3/4", "hints": ["List all outcomes of two flips: HH, HT, TH, TT.", "Or use the complement: no head at all."], "sol": "3 of the 4 outcomes contain a head: 3/4."}, {"id": "die-prime", "lvl": 1, "pool": "main", "topic": "probability", "text": "You roll one fair die. What is the probability that the result is a prime number?", "kind": "real", "ans": 0.5, "frac": "1/2", "hints": ["Remember: 1 is not prime.", "Which of 1–6 are prime?"], "sol": "2, 3 and 5 are prime: 3/6 = 1/2."}, {"id": "card-heart-king", "lvl": 1, "pool": "main", "topic": "probability", "text": "You draw one card from a 52-card deck. What is the probability that it is a heart or a king?", "kind": "real", "ans": 0.3076923076923077, "frac": "4/13", "hints": ["Do not count the king of hearts twice.", "13 hearts + 4 kings − 1 overlap."], "sol": "(13 + 4 − 1)/52 = 16/52 = 4/13."}, {"id": "dice-different", "lvl": 2, "pool": "main", "topic": "probability", "text": "You roll 2 fair dice. What is the probability that the two numbers are different?", "kind": "real", "ans": 0.8333333333333334, "frac": "5/6", "hints": ["Easier: what is the probability that they are the same?", "Whatever the first die shows, exactly one of the 6 values on the second die matches it."], "sol": "P(same) = 6/36 = 1/6, so P(different) = 5/6."}, {"id": "coin-4-three-heads", "lvl": 2, "pool": "main", "topic": "binomial", "text": "You flip a fair coin 4 times. What is the probability of at least 3 heads?", "kind": "real", "ans": 0.3125, "frac": "5/16", "hints": ["Count the sequences with exactly 3 heads, then with exactly 4 heads.", "C(4,3) + C(4,4) out of 2⁴."], "sol": "(4 + 1)/16 = 5/16."}, {"id": "socks-same", "lvl": 2, "pool": "main", "topic": "combinatorics", "text": "A drawer holds 5 red socks and 3 blue socks. You grab 2 socks in the dark. What is the probability that they match?", "kind": "real", "ans": 0.4642857142857143, "frac": "13/28", "hints": ["Count the matching pairs of each colour separately.", "C(5,2) + C(3,2) over C(8,2)."], "sol": "(10 + 3)/28 = 13/28."}, {"id": "handshakes-8", "lvl": 2, "pool": "main", "topic": "combinatorics", "text": "8 people are at a party and every pair of people shakes hands exactly once. How many handshakes happen?", "kind": "int", "ans": 28.0, "frac": "28", "hints": ["A handshake is an unordered pair of people.", "C(8,2)."], "sol": "C(8,2) = 28."}, {"id": "two-sixes-given-one", "lvl": 3, "pool": "main", "topic": "conditional probability", "text": "You roll 2 fair dice and at least one of them shows a 6. What is the probability that both show a 6?", "kind": "real", "ans": 0.09090909090909091, "frac": "1/11", "hints": ["Do not just say 1/6: the 6 may be on either die. Narrow the cases first.", "List the ordered pairs with at least one 6. There are 11 of them."], "sol": "11 ordered pairs contain a 6, and only (6,6) has two: 1/11."}, {"id": "three-kids-girl", "lvl": 3, "pool": "main", "topic": "conditional probability", "text": "A family has 3 children (each is a boy or a girl with probability 1/2, independently). You know at least one is a girl. What is the probability that at least two are girls?", "kind": "real", "ans": 0.5714285714285714, "frac": "4/7", "hints": ["How many of the 8 boy/girl sequences have at least one girl?", "Among those, count the sequences with at least two girls."], "sol": "Only BBB has no girl, so 7 sequences remain. With two or more girls: GGB, GBG, BGG, GGG = 4. Answer 4/7.", "iv": 1}, {"id": "shelf-not-adjacent", "lvl": 3, "pool": "main", "topic": "combinatorics", "text": "You arrange 5 different books on a shelf. In how many ways can a particular math book and a particular physics book NOT be next to each other?", "kind": "int", "ans": 72.0, "frac": "72", "hints": ["Complement: count the arrangements where they ARE next to each other.", "Glue them into one block: 4 objects give 4! orders, times 2 for the order inside the block."], "sol": "5! − 2·4! = 120 − 48 = 72.", "iv": 1}, {"id": "decagon-diagonals", "lvl": 3, "pool": "main", "topic": "combinatorics", "text": "How many diagonals does a regular decagon (10 sides) have?", "kind": "int", "ans": 35.0, "frac": "35", "hints": ["Choose any 2 of the 10 vertices.", "Some of those pairs are sides, not diagonals."], "sol": "C(10,2) − 10 = 45 − 10 = 35."}, {"id": "ants-triangle", "lvl": 4, "pool": "main", "topic": "probability", "text": "Three ants sit on the three corners of a triangle. At the same moment each ant picks one of the two edges at its corner at random and walks along it to the next corner. What is the probability that no two ants meet on an edge?", "kind": "real", "ans": 0.25, "frac": "1/4", "hints": ["Each ant has 2 choices. How many combined choices are there?", "Two ants meet exactly when they walk along the same edge in opposite directions. Which combined choices avoid that?"], "sol": "Only “all clockwise” and “all counter-clockwise” avoid every meeting: 2/8 = 1/4.", "iv": 1}, {"id": "monty-hall", "lvl": 4, "pool": "main", "topic": "conditional probability", "text": "Three doors hide one car and two goats. You pick door 1. The host, who knows where the car is, opens another door showing a goat (choosing at random if he has two goat doors available) and offers you a switch. What is the probability that you win the car if you switch?", "kind": "real", "ans": 0.6666666666666666, "frac": "2/3", "hints": ["With what probability was your first pick right?", "If your first pick was wrong, the host is forced to open the only other goat door. Where is the car then?"], "sol": "Your first pick is right with probability 1/3. In the other 2/3 of the cases the host's move leaves the car behind the remaining door. Switching wins 2/3.", "iv": 1}, {"id": "walk-home-6", "lvl": 4, "pool": "main", "topic": "random walk", "text": "A walker starts at 0 and takes 6 steps, each +1 or −1 with probability 1/2, independently. What is the probability that he is back at 0 after the 6th step?", "kind": "real", "ans": 0.3125, "frac": "5/16", "hints": ["How many ±1 sequences are there? 2⁶.", "To end at 0 you need exactly 3 steps up. Choose which ones."], "sol": "C(6,3)/64 = 20/64 = 5/16."}, {"id": "doors-100", "lvl": 5, "pool": "main", "topic": "brainteaser", "text": "There are 100 closed doors in a row. Pass 1: toggle every door (open ↔ closed). Pass 2: toggle every 2nd door. Pass 3: every 3rd door, and so on up to pass 100, which toggles only door 100. After all 100 passes, how many doors are open?", "kind": "int", "ans": 10.0, "frac": "10", "hints": ["Door n is toggled once for each divisor of n. When does a number have an odd number of divisors?", "Divisors come in pairs d and n/d, except when d = n/d."], "sol": "Door n ends open exactly when it has an odd number of divisors, i.e. when n is a perfect square: 1, 4, 9, …, 100. That is 10 doors.", "iv": 1}, {"id": "three-cards", "lvl": 5, "pool": "main", "topic": "conditional probability", "text": "A hat holds three cards: one is red on both sides, one is white on both sides, and one is red on one side and white on the other. You pull a card at random and look at one side: it is red. What is the probability that the other side is red too?", "kind": "real", "ans": 0.6666666666666666, "frac": "2/3", "hints": ["There are 6 equally likely (card, side) pairs, not 3 cards.", "Count the red sides you could be looking at. How many of them have a red back?"], "sol": "Three red sides could be showing, and two of them belong to the double-red card: 2/3.", "iv": 1}, {"id": "derange-4", "lvl": 5, "pool": "main", "topic": "combinatorics", "text": "4 people check their hats and the hats are handed back in a random order. What is the probability that nobody gets their own hat?", "kind": "real", "ans": 0.375, "frac": "3/8", "hints": ["Count permutations of 4 objects with no fixed point.", "Inclusion–exclusion: 4! − C(4,1)·3! + C(4,2)·2! − C(4,3)·1! + 1."], "sol": "24 − 24 + 12 − 4 + 1 = 9 arrangements out of 24: 9/24 = 3/8.", "iv": 1}, {"id": "chuck-a-luck", "lvl": 6, "pool": "main", "topic": "expected value", "text": "Chuck-a-luck: you bet $1 on the number 4, then three fair dice are rolled. For every die showing a 4 you win $1 (and keep your stake); if no die shows a 4 you lose your $1. What is your expected gain per bet, in dollars?", "kind": "real", "ans": -0.0787037037037037, "frac": "-17/216", "hints": ["Count the dice showing a 4: 0, 1, 2 or 3. The counts out of 216 outcomes are 125, 75, 15, 1.", "Expected gain = [1·75 + 2·15 + 3·1 − 1·125] / 216."], "sol": "(75 + 30 + 3 − 125)/216 = −17/216 ≈ −$0.079. The house wins on average.", "iv": 1}, {"id": "reroll-once", "lvl": 6, "pool": "main", "topic": "expected value", "text": "You roll a die and may keep the result as your payout in dollars, or roll again once and keep the new result. With the best strategy, what is your expected payout?", "kind": "real", "ans": 4.25, "frac": "17/4", "hints": ["A new roll is worth 3.5 on average. When is it worth rerolling?", "Reroll on 1, 2, 3 and keep 4, 5, 6: (1/2)(3.5) + (4 + 5 + 6)/6."], "sol": "(1/2)(3.5) + 15/6 = 1.75 + 2.5 = 4.25.", "iv": 1}, {"id": "first-ace", "lvl": 6, "pool": "main", "topic": "expected value", "text": "You flip over the cards of a shuffled 52-card deck one at a time. On average, at which position does the first ace appear?", "kind": "real", "ans": 10.6, "frac": "53/5", "hints": ["The 4 aces cut the other 48 cards into 5 gaps. How many non-aces are in the first gap on average?", "By symmetry each gap averages 48/5 cards. The first ace comes right after the first gap."], "sol": "Cards before the first ace: 48/5 = 9.6 on average, so the first ace is at position 10.6 = 53/5.", "iv": 1}, {"id": "ballot-5-3", "lvl": 6, "pool": "main", "topic": "combinatorics", "text": "In an election Ana gets 5 votes and Bogdan gets 3. The 8 ballots are counted in a random order. What is the probability that Ana is strictly ahead at every moment of the count (after every single ballot)?", "kind": "real", "ans": 0.25, "frac": "1/4", "hints": ["Ana must win the first ballot. Then she must never fall back to a tie.", "There is a famous formula for this: (a − b)/(a + b). Or list the winning orders."], "sol": "(5 − 3)/(5 + 3) = 1/4 (the ballot theorem)."}, {"id": "until-HT", "lvl": 6, "pool": "main", "topic": "expected value", "text": "You flip a fair coin until the pattern Heads-then-Tails (HT) appears in two consecutive flips. On average, how many flips does that take?", "kind": "real", "ans": 4.0, "frac": "4", "hints": ["Once you have an H, the next flip is a T with probability 1/2. If it is H again you are still “holding an H”.", "The wait for the first H averages 2 flips. From there, the wait for the next T also averages 2."], "sol": "2 flips to the first H, then 2 more flips to a T: 4.", "iv": 1}, {"id": "ticket-line-5", "lvl": 7, "pool": "main", "topic": "combinatorics", "text": "10 people queue for tickets that cost $5. Five have a $5 bill and five have a $10 bill, in random order. The cashier starts with no money. What is the probability that nobody has to wait for change (the cashier can always give change when needed)?", "kind": "real", "ans": 0.16666666666666666, "frac": "1/6", "hints": ["At every moment the cashier needs to have received at least as many $5 bills as $10 bills.", "This is the ballot / Catalan situation: the good orders number C(10,5) − C(10,4)."], "sol": "Good orders: C(10,5) − C(10,4) = 252 − 210 = 42, and 42/252 = 1/6.", "iv": 1}, {"id": "reroll-three", "lvl": 7, "pool": "main", "topic": "expected value", "text": "You may roll a die up to 3 times, stopping whenever you like and keeping the latest result as your payout in dollars. With the best strategy, what is your expected payout?", "kind": "real", "ans": 4.666666666666667, "frac": "14/3", "hints": ["Work backwards. With one roll left the value is 3.5. With two rolls left (the previous problem) it is 4.25.", "After the first roll you stop when the number beats the value of continuing, 4.25. So you stop on 5 or 6 only."], "sol": "(2/6)·5.5 + (4/6)·4.25 = 11/6 + 17/6 = 28/6 = 14/3 ≈ 4.67.", "iv": 1}, {"id": "socks-half", "lvl": 7, "pool": "main", "topic": "number puzzle", "text": "A drawer holds red and black socks: at least 2 of each colour and at most 30 socks in total. Pulling out 2 socks at random, the probability that both are red is exactly 1/2. How many socks are in the drawer?", "kind": "int", "ans": 21.0, "frac": "21", "hints": ["Let r be the red count and n the total. The condition is r(r − 1)/(n(n − 1)) = 1/2, so n(n − 1) = 2·r(r − 1).", "Try totals n and check whether n(n − 1)/2 equals r(r − 1) for some r."], "sol": "r = 15 red and 6 black: (15·14)/(21·20) = 210/420 = 1/2. Total 21.", "iv": 1}, {"id": "one-pair", "lvl": 7, "pool": "main", "topic": "combinatorics", "text": "You are dealt 5 cards from a 52-card deck. What is the probability of exactly one pair: two cards of the same rank, and the other three cards of three different other ranks?", "kind": "real", "ans": 0.4225690276110444, "frac": "352/833", "hints": ["Choose the rank of the pair, then which 2 of its 4 suits.", "Then pick 3 different ranks from the other 12, and a suit (4 choices) for each."], "sol": "13·C(4,2)·C(12,3)·4³ = 1,098,240 hands out of C(52,5) = 2,598,960: 352/833 ≈ 0.4226.", "iv": 1}, {"id": "until-HH", "lvl": 8, "pool": "abyss", "topic": "expected value", "text": "You flip a fair coin until two heads in a row (HH) appear. On average, how many flips does that take?", "kind": "real", "ans": 6.0, "frac": "6", "hints": ["After a tail you are back at the start. After one head you are halfway there. Let E be the average from scratch.", "E = 1 + (1/2)·E_H + (1/2)·E and E_H = 1 + (1/2)·0 + (1/2)·E."], "sol": "E_H = 1 + E/2 and E = 1 + E_H/2 + E/2, so E = 6. (HT needs only 4, because after an H you never lose your progress.)", "iv": 1}, {"id": "three-prisoners", "lvl": 8, "pool": "abyss", "topic": "conditional probability", "text": "Three prisoners A, B, C: exactly one of them (equally likely) will be pardoned, the other two executed. The guard knows who. A asks: “Name one of the other two who will be executed.” The guard answers “B” (if both B and C are to be executed he picks one at random). What is the probability that A is the one pardoned?", "kind": "real", "ans": 0.3333333333333333, "frac": "1/3", "hints": ["The evidence is the guard saying “B”. Find P(says B | A pardoned), P(says B | B pardoned) and P(says B | C pardoned).", "Those are 1/2, 0 and 1. Now apply Bayes."], "sol": "P = (1/3·1/2)/(1/3·1/2 + 1/3·0 + 1/3·1) = (1/6)/(1/2) = 1/3. A learns nothing about himself; C's chance rises to 2/3.", "iv": 1}, {"id": "six-given-even", "lvl": 8, "pool": "abyss", "topic": "expected value", "text": "You roll a fair die repeatedly until a 6 appears. Given that every roll of this sequence (including the final 6) was even, what is the expected number of rolls?", "kind": "real", "ans": 1.5, "frac": "3/2", "hints": ["Which rolls end the experiment “badly or well”? A 6 ends it well, an odd number ends it badly. The 2s and 4s change nothing.", "Look at the first roll that is either a 6 or an odd number. Given that it must be a 6, how many rolls does it take to get that first “deciding” roll?"], "sol": "Rolls 2 and 4 are irrelevant. A deciding roll (6 or odd) happens with probability 4/6 = 2/3 on each roll, so the number of rolls until it is geometric with mean 3/2. (Not 3: the conditioning removes the long sequences.)", "iv": 1}, {"id": "secretary-4", "lvl": 8, "pool": "abyss", "topic": "strategy", "text": "4 candidates, in random order of quality (no ties), are interviewed one at a time. After each interview you must hire or reject forever. Your strategy: reject the first candidate, then hire the first one who is better than everyone seen so far; if nobody is, you are stuck with the last candidate. What is the probability that you hire the very best candidate?", "kind": "real", "ans": 0.4583333333333333, "frac": "11/24", "hints": ["Split by where the best candidate stands: position 1, 2, 3 or 4, each with probability 1/4.", "Position 1: you lose. Position 2: you win. Position 3: you win only if the best of the first two is in position 1. Position 4: only if the best of the first three is in position 1."], "sol": "1/4·0 + 1/4·1 + 1/4·(1/2) + 1/4·(1/3) = 1/4 + 1/8 + 1/12 = 11/24 ≈ 0.458.", "iv": 1}, {"id": "craps", "lvl": 8, "pool": "abyss", "topic": "probability", "text": "In craps you roll two dice. On the first roll a total of 7 or 11 wins and 2, 3 or 12 loses. Any other total becomes your “point”: you keep rolling until you roll the point again (you win) or a 7 (you lose). What is the probability that you win?", "kind": "real", "ans": 0.49292929292929294, "frac": "244/495", "hints": ["Once a point is set, only two totals matter: the point and 7. Given that one of them comes up, how likely is it to be the point?", "P(point p before 7) = P(p)/(P(p) + P(7)). Add up over p = 4, 5, 6, 8, 9, 10, weighted by P(p)."], "sol": "P(win) = 8/36 + 2·[ (3/36)(3/9) + (4/36)(4/10) + (5/36)(5/11) ] = 244/495 ≈ 0.4929.", "iv": 1}, {"id": "ruin-unfair", "lvl": 8, "pool": "abyss", "topic": "expected value", "text": "You have $1. Each round you win $1 with probability 1/3 and lose $1 with probability 2/3. You stop when you reach $0 or $4. What is the probability that you reach $4?", "kind": "real", "ans": 0.06666666666666667, "frac": "1/15", "hints": ["Let p_k be the chance to reach $4 from $k. Then p_k = (1/3)·p_(k+1) + (2/3)·p_(k−1), with p_0 = 0 and p_4 = 1.", "The differences p_(k+1) − p_k grow by a factor 2 each step: d, 2d, 4d, 8d."], "sol": "The differences d, 2d, 4d, 8d must add up to p_4 − p_0 = 1, so 15d = 1 and p_1 = d = 1/15.", "iv": 1}, {"id": "ruin-duration", "lvl": 8, "pool": "abyss", "topic": "expected value", "text": "You start with $3 and play a fair game: each round you win or lose $1 with probability 1/2. You stop when you reach $0 or $6. On average, how many rounds does the game last?", "kind": "int", "ans": 9.0, "frac": "9", "hints": ["Let E_k be the average number of rounds from $k. Then E_0 = E_6 = 0 and E_k = 1 + (E_(k−1) + E_(k+1))/2.", "Try a quadratic: E_k = k·(6 − k)."], "sol": "E_k = k(6 − k) satisfies E_k = 1 + (E_(k−1) + E_(k+1))/2 and the boundary conditions, so E_3 = 3·3 = 9.", "iv": 1}, {"id": "cliff-walk", "lvl": 8, "pool": "abyss", "topic": "probability", "text": "A man stands one step from the edge of a cliff. Each second he steps away from the edge with probability 2/3 and toward it with probability 1/3. If he may walk forever, what is the probability that he eventually falls?", "kind": "real", "ans": 0.5, "frac": "1/2", "hints": ["Let q be the probability that he ever gets one step closer to the edge than he is now. Falling from one step away means achieving this once.", "Either he steps toward the edge immediately (1/3), or he steps away (2/3) and must then gain two steps: q². So q = 1/3 + (2/3)·q²."], "sol": "q = 1/3 + (2/3)q² gives 2q² − 3q + 1 = 0, so q = 1/2 or q = 1. The probability is the smaller root: 1/2.", "iv": 1}, {"id": "alt-six", "lvl": 8, "pool": "abyss", "topic": "probability", "text": "Ana and Bogdan take turns rolling one die, Ana first. The first one to roll a 6 wins. What is the probability that Ana wins?", "kind": "real", "ans": 0.5454545454545454, "frac": "6/11", "hints": ["Ana wins on roll 1, 3, 5, … Add up a geometric series.", "P = (1/6)·[1 + (5/6)² + (5/6)⁴ + …]"], "sol": "(1/6)/(1 − 25/36) = (1/6)(36/11) = 6/11.", "iv": 1}, {"id": "six-before-seven", "lvl": 8, "pool": "abyss", "topic": "probability", "text": "You roll two dice again and again. What is the probability that a total of 6 appears before a total of 7?", "kind": "real", "ans": 0.45454545454545453, "frac": "5/11", "hints": ["Only rolls with total 6 or 7 matter. Ignore all the others.", "P(total 6) = 5/36 and P(total 7) = 6/36."], "sol": "Among the rolls that matter, 6 comes first with probability 5/(5 + 6) = 5/11.", "iv": 1}, {"id": "equal-flips", "lvl": 8, "pool": "abyss", "topic": "expected value", "text": "You flip a fair coin until two consecutive flips are equal (HH or TT). On average, how many flips does that take?", "kind": "real", "ans": 3.0, "frac": "3", "hints": ["After the first flip, each new flip equals the previous one with probability 1/2.", "So the number of flips after the first one is geometric with success probability 1/2."], "sol": "1 + geometric(1/2) = 1 + 2 = 3.", "iv": 1}, {"id": "THH-vs-HHH", "lvl": 9, "pool": "abyss", "topic": "strategy", "text": "You and a friend flip a fair coin until either HHH or THH shows up as the last three flips. If THH shows up first you win; if HHH shows up first your friend wins. What is the probability that you win?", "kind": "real", "ans": 0.875, "frac": "7/8", "hints": ["Under what condition can HHH appear without THH having appeared just before it?", "The flip right before an HHH is either a T (then THH has already happened) or it does not exist (the sequence started with HHH)."], "sol": "HHH can come first only if the very first three flips are HHH: probability 1/8. Otherwise THH wins: 7/8.", "iv": 1}, {"id": "until-HHH", "lvl": 9, "pool": "abyss", "topic": "expected value", "text": "You flip a fair coin until three heads in a row (HHH) appear. On average, how many flips does that take?", "kind": "real", "ans": 14.0, "frac": "14", "hints": ["Let E_k be the average wait for k heads in a row. To get k in a row, first get k − 1, then flip once more.", "That extra flip finishes with probability 1/2; otherwise you restart: E_k = E_(k−1) + 1 + (1/2)E_k, so E_k = 2E_(k−1) + 2. And E_1 = 2."], "sol": "E_1 = 2, E_2 = 2·2 + 2 = 6, E_3 = 2·6 + 2 = 14.", "iv": 1}, {"id": "HHT-vs-THH", "lvl": 9, "pool": "abyss", "topic": "strategy", "text": "You flip a fair coin until HHT or THH shows up as the last three flips. What is the probability that HHT shows up first?", "kind": "real", "ans": 0.25, "frac": "1/4", "hints": ["Think about the first moment two heads in a row appear. What came right before them?", "If the first two flips are HH, then HHT wins as soon as a T appears (the flips go HH…HT). Otherwise THH is waiting."], "sol": "If the sequence starts HH, then the first T completes HHT, so HHT wins: 1/4. In every other case a T appears before the first HH, and then THH completes first: 3/4 for THH.", "iv": 1}, {"id": "three-duelists", "lvl": 9, "pool": "legend", "topic": "strategy", "text": "Three duelists A, B and C have accuracy 1/3, 2/3 and 1 (C never misses). They shoot in the order A, B, C, A, … (dead duelists are skipped), and each one always aims at the most accurate opponent still alive. Only A has a choice, and only on his first shot: aim at C, aim at B, or fire into the air. With his best first shot, what is A's probability of surviving?", "kind": "real", "ans": 0.3968253968253968, "frac": "25/63", "hints": ["Compare A's three options. After the first shot, what remains: a duel between two people, or a three-way round?", "If A fires into the air, B aims at C. If B hits (2/3) it is A vs B with A shooting first; if B misses, C kills B and it is A vs C with A first. A shooting first against accuracy q wins with probability p/(1 − (1 − p)(1 − q))."], "sol": "Air: (2/3)(3/7) + (1/3)(1/3) = 25/63 ≈ 0.397. Aiming at C: 59/189 ≈ 0.312. Aiming at B: 50/189 ≈ 0.265. The weakest shooter should not shoot at all: 25/63."}, {"id": "hit-exactly-7", "lvl": 9, "pool": "legend", "topic": "probability", "text": "You roll a fair die repeatedly and keep a running total. What is the probability that the running total is exactly 7 at some moment?", "kind": "real", "ans": 0.25360439529035206, "frac": "70993/279936", "hints": ["Let p(n) be the probability that the total hits n. The roll before hitting n came from a total of n − 1, …, n − 6.", "p(n) = (1/6)·[p(n−1) + … + p(n−6)], with p(0) = 1 and p(negative) = 0. Compute p(1), p(2), … up to p(7)."], "sol": "p(1) = 1/6, p(2) = 7/36, p(3) = 49/216, p(4) = 343/1296, p(5) = 2401/7776, p(6) = 16807/46656, and p(7) = 70993/279936 ≈ 0.2536."}, {"id": "until-HTH", "lvl": 9, "pool": "legend", "topic": "expected value", "text": "You flip a fair coin until the three consecutive flips HTH appear. On average, how many flips does that take?", "kind": "real", "ans": 10.0, "frac": "10", "hints": ["Compare with HHT, which takes 8 flips on average. A pattern that overlaps itself is harder to hit quickly.", "A pattern's average wait is the sum of 2^k over every k for which its first k flips equal its last k flips."], "sol": "HTH: k = 3 (whole pattern) and k = 1 (an H at both ends): 2³ + 2 = 10. For HHT only k = 3 counts: 8."}, {"id": "red-neighbors", "lvl": 9, "pool": "legend", "topic": "expected value", "text": "A 52-card deck (26 red, 26 black) is shuffled. Count the positions where a card and the card right after it are both red. What is the average of this count?", "kind": "real", "ans": 12.5, "frac": "25/2", "hints": ["Use an indicator variable for each of the 51 pairs of neighbouring positions. Linearity of expectation does the rest.", "P(two given neighbouring cards are both red) = (26/52)·(25/51)."], "sol": "51·(26/52)·(25/51) = 25/2 = 12.5."}, {"id": "wreck-lock-1", "lvl": 3, "pool": "story", "topic": "combinatorics", "text": "A sunken safe has a 3-digit code (digits 0–9). How many codes have three different digits?", "kind": "int", "ans": 720.0, "frac": "720", "hints": ["First digit: 10 choices. Second: one fewer…", "10·9·8."], "sol": "10·9·8 = 720.", "set": "lock", "part": 1}, {"id": "wreck-lock-2", "lvl": 4, "pool": "story", "topic": "combinatorics", "text": "A tag on the safe says: “the code is even and does not start with 0.” The digits are still all different. How many codes are possible now?", "kind": "int", "ans": 328.0, "frac": "328", "hints": ["Split by the last digit: is it 0 or a non-zero even digit?", "Last digit 0: 9·8. Last digit 2, 4, 6 or 8: the first digit can be neither 0 nor the last digit."], "sol": "Last digit 0: 9·8 = 72. Last digit 2, 4, 6, 8: 4·(8·8) = 256. Total 328.", "set": "lock", "part": 2}, {"id": "wreck-coins-1", "lvl": 3, "pool": "story", "topic": "probability", "text": "The wreck's captain kept 6 coins, and 2 of them are fake. You test 2 coins chosen at random. What is the probability that at least one is fake?", "kind": "real", "ans": 0.6, "frac": "3/5", "hints": ["Use the complement: both tested coins are genuine.", "C(4,2)/C(6,2)."], "sol": "1 − C(4,2)/C(6,2) = 1 − 6/15 = 3/5.", "set": "coins", "part": 1}, {"id": "wreck-coins-2", "lvl": 5, "pool": "story", "topic": "expected value", "text": "Now you test the coins one by one, in random order, until you find the first fake. On average, how many coins do you test?", "kind": "real", "ans": 2.3333333333333335, "frac": "7/3", "hints": ["The 2 fakes cut the 4 genuine coins into 3 gaps.", "Each gap averages 4/3 genuine coins. The first fake comes after the first gap."], "sol": "4/3 genuine coins before the first fake, plus the fake itself: 7/3.", "set": "coins", "part": 2}, {"id": "wreck-tanks-1", "lvl": 3, "pool": "story", "topic": "probability", "text": "A diving locker holds 4 air tanks and exactly 1 of them is empty. You take 2 tanks at random. What is the probability that neither is empty?", "kind": "real", "ans": 0.5, "frac": "1/2", "hints": ["How many pairs of tanks are there?", "Pairs that avoid the empty one: C(3,2)."], "sol": "C(3,2)/C(4,2) = 3/6 = 1/2.", "set": "tanks", "part": 1}, {"id": "wreck-tanks-2", "lvl": 5, "pool": "story", "topic": "probability", "text": "A bigger locker holds 8 tanks and 2 of them are empty. You take 3 tanks at random. What is the probability that at most one of them is empty?", "kind": "real", "ans": 0.8928571428571429, "frac": "25/28", "hints": ["Use the complement: both empty tanks are among your 3.", "Choose both empty tanks, then 1 of the other 6."], "sol": "1 − (1·6)/C(8,3) = 1 − 6/56 = 25/28.", "set": "tanks", "part": 2}, {"id": "wreck-pirate-1", "lvl": 4, "pool": "story", "topic": "binomial", "text": "A pirate's coin lands heads with probability 2/3. You flip it 3 times. What is the probability of exactly 2 heads?", "kind": "real", "ans": 0.4444444444444444, "frac": "4/9", "hints": ["Each sequence with 2 heads and 1 tail has probability (2/3)²·(1/3).", "How many such sequences? C(3,2)."], "sol": "3·(4/9)(1/3) = 4/9.", "set": "pirate", "part": 1}, {"id": "wreck-pirate-2", "lvl": 6, "pool": "story", "topic": "conditional probability", "text": "Same pirate coin. You flip it 3 times and learn that exactly 2 flips were heads. What is the probability that the FIRST flip was heads?", "kind": "real", "ans": 0.6666666666666666, "frac": "2/3", "hints": ["The three sequences with exactly two heads are HHT, HTH, THH. Do they have the same probability?", "Yes, each is (2/3)²(1/3). So count the ones starting with H."], "sol": "HHT, HTH, THH are equally likely and two of them start with H: 2/3. The bias of the coin does not matter.", "set": "pirate", "part": 2}, {"id": "lev-coins-1", "lvl": 6, "pool": "boss", "topic": "binomial", "text": "You flip 5 fair coins. What is the probability of at least 4 heads?", "kind": "real", "ans": 0.1875, "frac": "3/16", "hints": ["Count the sequences with exactly 4 heads and with 5 heads.", "C(5,4) + C(5,5) = 6 out of 32."], "sol": "6/32 = 3/16.", "set": "coins", "part": 1}, {"id": "lev-coins-2", "lvl": 7, "pool": "boss", "topic": "conditional probability", "text": "With the same 5 coins: given that at least 4 are heads, what is the probability that all 5 are heads?", "kind": "real", "ans": 0.16666666666666666, "frac": "1/6", "hints": ["Narrow the cases to the sequences with at least 4 heads. How many are there?", "6 of them. How many have all 5 heads?"], "sol": "Of the 6 sequences with at least 4 heads, 1 has 5 heads: 1/6.", "set": "coins", "part": 2}, {"id": "lev-coins-3", "lvl": 8, "pool": "boss", "topic": "expected value", "text": "You repeat the 5-coin experiment until a round gives at least 4 heads. On average, how many rounds do you need?", "kind": "real", "ans": 5.333333333333333, "frac": "16/3", "hints": ["Each round is a success with the probability from part 1.", "The wait for the first success is geometric: mean 1/p."], "sol": "1/(3/16) = 16/3 ≈ 5.33 rounds.", "set": "coins", "part": 3}, {"id": "lev-dice-1", "lvl": 6, "pool": "boss", "topic": "probability", "text": "You roll two fair dice. What is the probability that the sum is at least 10?", "kind": "real", "ans": 0.16666666666666666, "frac": "1/6", "hints": ["List the totals 10, 11 and 12.", "3 + 2 + 1 ordered pairs."], "sol": "6/36 = 1/6.", "set": "dice", "part": 1}, {"id": "lev-dice-2", "lvl": 7, "pool": "boss", "topic": "expected value", "text": "You keep rolling two dice until the sum is at least 10. On average, how many rolls does that take?", "kind": "real", "ans": 6.0, "frac": "6", "hints": ["Each roll succeeds with the probability from part 1.", "Geometric wait: mean 1/p."], "sol": "1/(1/6) = 6.", "set": "dice", "part": 2}, {"id": "lev-dice-3", "lvl": 8, "pool": "boss", "topic": "probability", "text": "You and a friend each roll two dice. What is the probability that your sum is strictly bigger than your friend's?", "kind": "real", "ans": 0.44367283950617287, "frac": "575/1296", "hints": ["By symmetry, P(you win) = P(friend wins). So you only need P(tie).", "P(tie) = Σ over totals of P(total)². The counts of totals 2…12 are 1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1 out of 36."], "sol": "P(tie) = (1+4+9+16+25+36+25+16+9+4+1)/1296 = 146/1296 = 73/648. So P(win) = (1 − 73/648)/2 = 575/1296 ≈ 0.444.", "set": "dice", "part": 3}, {"id": "lev-urn-1", "lvl": 6, "pool": "boss", "topic": "combinatorics", "text": "An urn holds 6 red and 4 blue balls. You draw 3 without replacement. What is the probability that all three have the same colour?", "kind": "real", "ans": 0.2, "frac": "1/5", "hints": ["Count the all-red draws and the all-blue draws separately.", "C(6,3) + C(4,3) out of C(10,3)."], "sol": "(20 + 4)/120 = 1/5.", "set": "urn", "part": 1}, {"id": "lev-urn-2", "lvl": 7, "pool": "boss", "topic": "conditional probability", "text": "Same urn. You draw 3 balls and see that all have the same colour. What is the probability that they are red?", "kind": "real", "ans": 0.8333333333333334, "frac": "5/6", "hints": ["Narrow the cases: the draws that are all one colour.", "20 are all red, 4 are all blue."], "sol": "20/(20 + 4) = 5/6.", "set": "urn", "part": 2}, {"id": "lev-urn-3", "lvl": 8, "pool": "boss", "topic": "expected value", "text": "Same urn. You now draw all the balls one at a time without replacement. On average, after how many draws have all 4 blue balls come out?", "kind": "real", "ans": 8.8, "frac": "44/5", "hints": ["Position of the last blue ball. The 4 blue balls cut the 6 red balls into 5 gaps.", "Reds after the last blue: 6/5 on average. So the last blue ball sits at position 10 − 6/5."], "sol": "Expected number of red balls after the last blue = 6/5, so the last blue ball is at position 10 − 6/5 = 44/5 = 8.8.", "set": "urn", "part": 3}, {"id": "lev-walk-1", "lvl": 6, "pool": "boss", "topic": "random walk", "text": "A walker takes 4 steps, each +1 or −1 with probability 1/2. What is the probability that he ends at 0?", "kind": "real", "ans": 0.375, "frac": "3/8", "hints": ["He needs exactly 2 steps up out of 4.", "C(4,2)/2⁴."], "sol": "6/16 = 3/8.", "set": "walk", "part": 1}, {"id": "lev-walk-2", "lvl": 7, "pool": "boss", "topic": "random walk", "text": "Same walker, 4 steps. What is the probability that he never goes below 0 at any moment?", "kind": "real", "ans": 0.375, "frac": "3/8", "hints": ["List the 16 paths, or use the reflection idea: paths that dip below 0 can be matched with other paths.", "The number of paths that stay ≥ 0 over 2n steps equals C(2n, n)."], "sol": "Paths staying ≥ 0: UUUU, UUUD, UUDU, UUDD, UDUU, UDUD = 6 out of 16: 3/8.", "set": "walk", "part": 2}, {"id": "lev-walk-3", "lvl": 8, "pool": "boss", "topic": "conditional probability", "text": "Same walker. Given that he never went below 0 during the 4 steps, what is the probability that he ends at +2?", "kind": "real", "ans": 0.5, "frac": "1/2", "hints": ["Use the 6 paths from part 2 as your new sample space.", "Which of them end at +2?"], "sol": "Of the 6 paths, UUUD, UUDU and UDUU end at +2: 3/6 = 1/2.", "set": "walk", "part": 3}, {"id": "lev-cards-1", "lvl": 6, "pool": "boss", "topic": "combinatorics", "text": "You draw 2 cards from a 52-card deck. What is the probability that they have the same suit?", "kind": "real", "ans": 0.23529411764705882, "frac": "4/17", "hints": ["Whatever the first card is, how many of the other 51 cards share its suit?", "12/51."], "sol": "12/51 = 4/17.", "set": "cards", "part": 1}, {"id": "lev-cards-2", "lvl": 7, "pool": "boss", "topic": "combinatorics", "text": "You draw 3 cards. What is the probability that all three have the same suit?", "kind": "real", "ans": 0.05176470588235294, "frac": "22/425", "hints": ["After the first card, the second must match (12/51), then the third (11/50).", "(12/51)(11/50)."], "sol": "(12/51)(11/50) = 132/2550 = 22/425.", "set": "cards", "part": 2}, {"id": "lev-cards-3", "lvl": 8, "pool": "boss", "topic": "expected value", "text": "You draw cards one at a time until two of the drawn cards share a suit. On average, how many cards do you draw?", "kind": "real", "ans": 3.2678511404561825, "frac": "68053/20825", "hints": ["Use E[T] = Σ P(T > k) for k = 0, 1, 2, …. P(T > k) means the first k cards all have different suits.", "P(T>1) = 1, P(T>2) = 39/51, P(T>3) = (39/51)(26/50), P(T>4) = (39/51)(26/50)(13/49), and P(T>5) = 0."], "sol": "E = 1 + 1 + 39/51 + (39/51)(26/50) + (39/51)(26/50)(13/49) = 1 + 1 + 13/17 + 169/425 + 2197/20825 ≈ 3.27.", "set": "cards", "part": 3}];
+/* storage key kept from the old name so saved progress survives the rename */
+var LS='normal-sea-v1',LAUNCH=new Date(2026,11,5);
+function $(id){return document.getElementById(id)}
+function clamp(v,a,b){return v<a?a:v>b?b:v}
+function lerp(a,b,t){return a+(b-a)*t}
+function EASE(t){t=clamp(t,0,1);return t*t*(3-2*t)}
+var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+var TOUCH=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
+
+/* ---------- save ---------- */
+var DEMO=false,SLOW=1,SHOWQ=false;
+var save=load();
+function fresh(){return{streak:0,lastDay:'',best:0,done:{},mistakes:[],seen:{},dives:0,ev:{}}}
+function load(){try{var j=JSON.parse(localStorage.getItem(LS));if(j&&typeof j==='object'){var f=fresh();for(var k in f){if(j[k]!==undefined)f[k]=j[k]}return f}}catch(e){}return fresh()}
+function persist(){if(DEMO)return;try{localStorage.setItem(LS,JSON.stringify(save))}catch(e){}}
+function dayKey(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function diveNo(){var n=new Date();return Math.max(1,Math.floor((new Date(n.getFullYear(),n.getMonth(),n.getDate())-LAUNCH)/864e5)+1)}
+function byId(id){for(var i=0;i<BANK.length;i++)if(BANK[i].id===id)return BANK[i];return null}
+
+/* ---------- pools ---------- */
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function pMain(l){return BANK.filter(function(p){return p.pool==='main'&&p.lvl===l})}
+function pPool(n){return BANK.filter(function(p){return p.pool===n})}
+function pSets(n){var m={};BANK.forEach(function(p){if(p.pool===n){(m[p.set]=m[p.set]||[]).push(p)}});return Object.keys(m).sort().map(function(k){return m[k].sort(function(a,b){return a.part-b.part})})}
+function ivRange(lo,hi){for(var w=0;w<8;w++){var r=BANK.filter(function(p){return p.iv&&p.pool!=='boss'&&p.pool!=='story'&&p.lvl>=lo-w&&p.lvl<=hi+w});if(r.length)return r}return BANK}
+function pickFrom(arr,rnd,free,used){var c=arr.filter(function(p){return!used[p.id]});if(!c.length)c=arr.slice();
+ if(free){var m=1e9;c.forEach(function(x){m=Math.min(m,save.seen[x.id]||0)});c=c.filter(function(x){return(save.seen[x.id]||0)===m})}
+ var p=c[Math.floor(rnd()*c.length)];used[p.id]=1;return p}
+function pickBook(){return save.mistakes.map(byId).filter(Boolean).sort(function(a,b){return a.lvl-b.lvl}).slice(0,7)}
+
+/* ---------- events ---------- */
+var EVT=[
+ {k:'legend',w:.007,min:4,max:6},
+ {k:'tentacle',w:.06,min:3,max:6},
+ {k:'abyss',w:.03,min:4,max:6},
+ {k:'angler',w:.08,min:3,max:6},
+ {k:'golden',w:.05,min:2,max:6},
+ {k:'chest',w:.04,min:2,max:6},
+ {k:'bubble',w:.08,min:2,max:6},
+ {k:'whirl',w:.05,min:2,max:5},
+ {k:'storm',w:.06,min:2,max:6},
+ {k:'double',w:.05,min:3,max:6},
+ {k:'twin',w:.10,min:2,max:6,need:'mist'},
+ {k:'wreck',w:.03,min:3,max:6},
+ {k:'blackjack',w:.04,min:2,max:6}
+];
+var EVI={
+ tentacle:{t:'TENTACLE!',s:'dragged deeper · x2 points',c:'#ff7a9a',dur:3.5},
+ abyss:{t:'THE ABYSS',s:'3 deep problems · no hints · x1.5',c:'#b69cff',dur:3.2},
+ angler:{t:'ANGLERFISH',s:'interview question · no hints · x2',c:'#ffb35c',dur:2.8},
+ golden:{t:'GOLDEN FISH',s:'an easy catch · x3 points',c:'#ffd23f',dur:2.6},
+ chest:{t:'TREASURE CHEST',s:'solve it to win a shield',c:'#ffd23f',dur:2.8},
+ bubble:{t:'AIR BUBBLE',s:'your first hint is free',c:'#6fe3f0',dur:2.0},
+ whirl:{t:'WHIRLPOOL',s:'a level skipped · no hints',c:'#8ee0ff',dur:3.3},
+ storm:{t:'LIGHTS OUT',s:'no hints · x1.5 points',c:'#9fd6ea',dur:2.6},
+ double:{t:'DOUBLE OR NOTHING',s:'bet your points?',c:'#ffd23f',dur:1.9},
+ twin:{t:'TWIN',s:'a problem you missed is back',c:'#8ee0ff',dur:2.4},
+ wreck:{t:'SHIPWRECK',s:'a story in 2 parts · x1.5',c:'#e0b88a',dur:2.9},
+ legend:{t:'LEGENDARY',s:'one in fifty dives · x3',c:'#ffd23f',dur:4.4},
+ blackjack:{t:'BLACKJACK',s:'beat the dealer · win easy, lose hard',c:'#6fe39a',dur:2.6},
+ leviathan:{t:'LEVIATHAN',s:'3 linked questions · x1.25',c:'#ff7a9a',dur:4.2}
+};
+var BADGE={tentacle:'kraken',abyss:'abyssal',golden:'gold',legend:'legend',leviathan:'leviathan'};
+var FORCE={};
+function rollEvent(L,er){var u=er(),acc=0;for(var i=0;i<EVT.length;i++){var e=EVT[i];if(L<e.min||L>e.max)continue;if(e.need==='mist'&&!save.mistakes.length)continue;acc+=e.w;if(u<acc)return e.k}return null}
+
+function makeStage(L,ev,pr,er,free,used){
+ var s={lvl:L,ev:ev,mult:1,noHints:false,free:0,penalty:0,bet:0,drag:0,okc:0,probs:[]};
+ function pk(arr,r){return pickFrom(arr,r||pr,free,used)}
+ function mn(l,r){return pk(pMain(clamp(l,1,7)),r)}
+ var a8=pPool('abyss').filter(function(x){return x.lvl===8}),a9=pPool('abyss').filter(function(x){return x.lvl===9});
+ switch(ev){
+  case'tentacle':s.probs=[L+2<=7?mn(L+2,er):pk(a8,er)];s.mult=2;s.penalty=40;s.drag=46;break;
+  case'abyss':s.probs=[pk(a8,er),pk(a8,er),pk(a9,er)];s.noHints=true;s.mult=1.5;s.drag=30;break;
+  case'angler':s.probs=[pk(ivRange(L,L+1),er)];s.noHints=true;s.mult=2;break;
+  case'golden':s.probs=[pk(pPool('gift'),er)];s.mult=3;break;
+  case'chest':s.probs=[pk(ivRange(Math.max(3,L-1),L+1),er)];break;
+  case'bubble':s.probs=[mn(L)];s.free=1;break;
+  case'whirl':s.arr=L;s.lvl=L+1;s.probs=[mn(L+1,er)];s.noHints=true;break;
+  case'storm':s.probs=[mn(L)];s.noHints=true;s.mult=1.5;break;
+  case'double':s.probs=[mn(L+1,er)];break;
+  case'twin':{var m=save.mistakes.map(byId).filter(Boolean),mm=m.filter(function(x){return x.lvl<=L+3});if(!mm.length)mm=m;s.probs=[mm[Math.floor(er()*mm.length)]];used[s.probs[0].id]=1;break}
+  case'wreck':{var ss=pSets('story');s.probs=ss[Math.floor(er()*ss.length)];s.mult=1.5;break}
+  case'legend':s.probs=[pk(pPool('legend'),er)];s.mult=3;break;
+  case'blackjack':s.probs=[mn(clamp(L-2,1,7))];break;
+  case'leviathan':{var bs=pSets('boss');s.probs=bs[Math.floor(er()*bs.length)];s.mult=1.25;break}
+  default:s.probs=[mn(L)]
+ }
+ return s}
+function buildStages(kind){
+ if(kind==='book')return pickBook().map(function(p,i){return{lvl:i+1,ev:null,mult:1,noHints:false,free:0,penalty:0,bet:0,drag:0,okc:0,probs:[p]}});
+ var free=kind==='free',seed=parseInt(dayKey().replace(/-/g,''),10);
+ var pr=free?Math.random:mulberry(seed),er=free?Math.random:mulberry(seed*31+7);
+ var used={},st=[],cnt=0,L=1;
+ while(L<=6){var ev=FORCE[L]||((L>=2&&cnt<2)?rollEvent(L,er):null);
+  var s=makeStage(L,ev,pr,er,free,used);if(s.ev)cnt++;st.push(s);L+=s.ev==='whirl'?2:1}
+ st.push(makeStage(7,'leviathan',pr,er,free,used));
+ return st}
+
+/* ---------- sprites ---------- */
+var SPR={
+ sardine:{w:10,h:7,p:[[2,2,8,4,'#9fc5d9'],[0,1,2,6,'#9fc5d9'],[8,3,1,1,'#0c2f4a'],[3,5,5,1,'#cfe3ee']]},
+ clown:{w:11,h:8,p:[[2,2,9,5,'#ff9a4a'],[0,1,2,7,'#ff9a4a'],[5,2,2,5,'#fff4e0'],[9,3,1,1,'#0c2f4a']]},
+ angler:{w:12,h:14,p:[[2,6,10,7,'#5b4a9b'],[0,5,2,9,'#5b4a9b'],[5,0,1,6,'#d3d1c7'],[4,0,3,2,'#ffd23f'],[9,10,3,1,'#ffffff'],[9,7,1,1,'#ffd23f'],[8,10,1,2,'#ffffff'],[10,11,1,2,'#ffffff']]},
+ krill:{w:11,h:5,p:[[1,1,2,2,'#ff8fb1'],[3,2,3,2,'#ff8fb1'],[6,3,3,2,'#ff8fb1'],[9,2,2,2,'#ff8fb1'],[2,3,1,1,'#fff0f5']]},
+ jelly:{w:10,h:9,p:[[2,0,6,2,'#c9a7ff'],[1,2,8,2,'#c9a7ff'],[2,4,1,4,'#a98be8'],[4,4,1,5,'#a98be8'],[6,4,1,4,'#a98be8'],[8,4,1,5,'#a98be8']]},
+ bubble:{w:7,h:7,p:[[2,0,3,1,'#5f8aa3'],[1,1,1,1,'#5f8aa3'],[5,1,1,1,'#5f8aa3'],[0,2,1,3,'#5f8aa3'],[6,2,1,3,'#5f8aa3'],[1,5,1,1,'#5f8aa3'],[5,5,1,1,'#5f8aa3'],[2,6,3,1,'#5f8aa3']]},
+ sub:{w:23,h:12,p:[[2,3,16,7,'#ffd23f'],[18,4,3,5,'#ffd23f'],[6,1,6,2,'#ffd23f'],[11,5,3,3,'#bfe9f7'],[4,8,12,1,'#e8a800'],[20,6,2,2,'#fff2a8'],[8,0,1,1,'#e8a800']]},
+ gold:{w:13,h:8,p:[[3,2,10,5,'#ffd23f'],[0,1,3,7,'#ffd23f'],[6,1,3,2,'#fff2a8'],[11,3,1,1,'#7a5200'],[5,6,6,1,'#e8a800'],[4,3,2,2,'#fff7c2']]},
+ tent:{w:9,h:13,p:[[3,0,3,4,'#b04a8f'],[2,3,3,4,'#b04a8f'],[3,6,3,3,'#b04a8f'],[4,8,3,3,'#b04a8f'],[5,10,3,3,'#b04a8f'],[1,4,1,1,'#ffd1ec'],[2,7,1,1,'#ffd1ec'],[3,10,1,1,'#ffd1ec']]},
+ eyes:{w:13,h:5,p:[[0,1,4,3,'#ff4d6d'],[1,2,1,1,'#ffffff'],[9,1,4,3,'#ff4d6d'],[10,2,1,1,'#ffffff']]},
+ whale:{w:16,h:9,p:[[2,2,12,6,'#7aa7c7'],[0,0,3,3,'#7aa7c7'],[0,6,3,3,'#7aa7c7'],[12,4,1,1,'#0c2f4a'],[4,6,8,2,'#d9ecf7']]},
+ whaleD:{w:16,h:9,p:[[2,2,12,6,'#4b5b8a'],[0,0,3,3,'#4b5b8a'],[0,6,3,3,'#4b5b8a'],[12,4,1,1,'#ff4d6d'],[4,6,8,2,'#8a97c4']]},
+ whaleG:{w:16,h:9,p:[[2,2,12,6,'#ffd23f'],[0,0,3,3,'#ffd23f'],[0,6,3,3,'#ffd23f'],[12,4,1,1,'#7a5200'],[4,6,8,2,'#fff2a8']]},
+ shield:{w:8,h:9,p:[[0,0,8,5,'#6fe3f0'],[1,5,6,2,'#6fe3f0'],[2,7,4,1,'#6fe3f0'],[3,8,2,1,'#6fe3f0'],[1,1,6,3,'#bff4fa'],[3,1,2,6,'#ffffff']]},
+ chest:{w:14,h:10,p:[[0,3,14,7,'#8a5a2b'],[0,0,14,4,'#a8703a'],[0,4,14,1,'#ffd23f'],[6,3,2,4,'#ffd23f'],[1,1,12,1,'#c68b4a']]},
+ chestO:{w:14,h:12,p:[[0,5,14,7,'#8a5a2b'],[0,5,14,1,'#ffd23f'],[1,0,12,4,'#a8703a'],[1,0,12,1,'#c68b4a'],[2,6,10,2,'#ffe28a'],[6,6,2,3,'#ffd23f']]}
+};
+function sprSVG(s,px){var o='<svg width="'+s.w*px+'" height="'+s.h*px+'" viewBox="0 0 '+s.w+' '+s.h+'" shape-rendering="crispEdges" aria-hidden="true">';s.p.forEach(function(r){o+='<rect x="'+r[0]+'" y="'+r[1]+'" width="'+r[2]+'" height="'+r[3]+'" fill="'+r[4]+'"/>'});return o+'</svg>'}
+var TIERS={comun:{n:'Common',s:'sardine'},neob:{n:'Uncommon',s:'clown'},rar:{n:'Rare',s:'jelly'},deep:{n:'Deep cut',s:'angler'},krill:{n:'One in a krill',s:'krill'},
+ kraken:{n:'Tentacle escape',s:'tent'},abyssal:{n:'Abyssal',s:'eyes'},gold:{n:'Golden fish',s:'gold'},legend:{n:'Legendary',s:'whaleG'},leviathan:{n:'Leviathan slayer',s:'whaleD'}};
+
+/* ---------- canvas ---------- */
+var cv=$('cv'),ctx=cv.getContext('2d'),W=160,H=260,SX,SY,T=0,last=0;
+function resize(){var r=$('app').getBoundingClientRect();H=Math.max(200,Math.round(W*r.height/Math.max(1,r.width)));cv.width=W;cv.height=H;SX=W/2-11;SY=Math.round(H*.27);ctx.imageSmoothingEnabled=false}
+resize();
+function startCam(){return-Math.round(H*.22)}
+function camFor(i){return 24+i*50}
+var D=null,S=null,E=null,raf=0;
+var cam=startCam(),camT=cam,vel=0,so=-startCam()-9,soT=so,cs=1;
+var fx={dark:0,darkT:0,red:0,redT:0,shake:0,flick:0,flash:0,flashC:'255,255,255',aur:0,aurT:0};
+var sub={dx:0,dy:0,rot:0,sc:1};
+var props=[];
+window.addEventListener('resize',function(){resize();so=soT=D?0:-startCam()-9});
+function subC(){return{x:SX+11+sub.dx,y:SY+so+6+sub.dy}}
+
+var STOPS=[[0,'#6bb7d9'],[.12,'#3f8fbd'],[.3,'#256a98'],[.55,'#143f66'],[.8,'#0a2340'],[1,'#050f1e']].map(function(s){return[s[0],[parseInt(s[1].slice(1,3),16),parseInt(s[1].slice(3,5),16),parseInt(s[1].slice(5,7),16)]]});
+function wc(wy){var t=clamp(wy/340,0,1);for(var i=1;i<STOPS.length;i++){if(t<=STOPS[i][0]){var a=STOPS[i-1],b=STOPS[i],u=(t-a[0])/(b[0]-a[0]);return'rgb('+Math.round(lerp(a[1][0],b[1][0],u))+','+Math.round(lerp(a[1][1],b[1][1],u))+','+Math.round(lerp(a[1][2],b[1][2],u))+')'}}return'rgb(5,15,30)'}
+function spr(s,x,y,flip,al){ctx.globalAlpha=al==null?1:al;for(var i=0;i<s.p.length;i++){var r=s.p[i],rx=flip?s.w-r[0]-r[2]:r[0];ctx.fillStyle=r[4];ctx.fillRect(Math.round(x+rx),Math.round(y+r[1]),r[2],r[3])}ctx.globalAlpha=1}
+function glow(x,y,r,rgb,a){var g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba('+rgb+','+a.toFixed(3)+')');g.addColorStop(1,'rgba('+rgb+',0)');ctx.fillStyle=g;ctx.fillRect(Math.round(x-r),Math.round(y-r),Math.ceil(r*2),Math.ceil(r*2))}
+function ring(cx,cy,r,col,a){var n=Math.max(28,Math.round(r*7));ctx.fillStyle=col;ctx.globalAlpha=a;for(var i=0;i<n;i++){var an=i/n*6.2832;ctx.fillRect(Math.round(cx+Math.cos(an)*r),Math.round(cy+Math.sin(an)*r),1,1)}ctx.globalAlpha=1}
+
+var fish=[],clouds=[],snow=[],streak=[],bubbles=[],sparks=[];
+function addFish(t,n,y0,y1,v0,v1){if(RM)n=Math.ceil(n/2);for(var i=0;i<n;i++){fish.push({t:t,x:Math.random()*(W+40)-20,wy:y0+Math.random()*(y1-y0),v:(v0+Math.random()*(v1-v0))*(Math.random()<.5?-1:1),ph:Math.random()*6.28,b:1+Math.random()})}}
+addFish('sardine',7,16,130,8,20);addFish('clown',4,40,200,6,14);addFish('jelly',4,130,320,3,7);addFish('angler',3,235,345,5,10);addFish('krill',6,250,345,10,18);
+for(var ci=0;ci<4;ci++)clouds.push({x:Math.random()*W,wy:-48-ci*22,sp:3+Math.random()*5,sc:1+Math.random()*.7});
+for(var si=0;si<(RM?18:42);si++)snow.push({x:Math.random()*W,y:Math.random()*400,k:.5+Math.random()*.5,v:1+Math.random()*3,ph:Math.random()*6.28});
+for(var sk=0;sk<18;sk++)streak.push({x:Math.random()*W,y:Math.random()*400,l:5+Math.random()*9,k:1+Math.random()*1.5});
+var SHAFT=[[.1,12],[.35,9],[.6,14],[.85,10]];
+
+/* ----- event drawing helpers ----- */
+var TC=['#7a2c8f','#a950c0','#ffb3d9'];
+function drawTentacle(tx,ty,bx,amp,ph){
+ var N=22,i,hh=Math.ceil((H+10-ty)/(N-1))+1;
+ for(i=0;i<N;i++){var u=i/(N-1),y=lerp(ty,H+10,u),x=lerp(tx,bx,u*u)+Math.sin(u*5+ph)*amp*u,w=Math.round(lerp(5,16,u));
+  ctx.fillStyle=TC[0];ctx.fillRect(Math.round(x-w/2),Math.round(y),w,hh);
+  ctx.fillStyle=TC[1];ctx.fillRect(Math.round(x-w/2),Math.round(y),1,hh);
+  if(i%2===0&&u<.92){ctx.fillStyle=TC[2];ctx.fillRect(Math.round(x-w/2+2),Math.round(y+1),2,2);ctx.fillRect(Math.round(x+w/2-4),Math.round(y+1),2,2)}}}
+function drawWhale(cx,cy,sc,dir,col,belly,eyeC,al,ph,eyeGlow,rim){
+ ctx.globalAlpha=al;
+ function R(x,y,w,h){var x0=cx+dir*x*sc,x1=cx+dir*(x+w)*sc,l=Math.floor(Math.min(x0,x1)),r=Math.ceil(Math.max(x0,x1)),t=Math.floor(cy+y*sc),b=Math.ceil(cy+(y+h)*sc);ctx.fillRect(l,t,Math.max(1,r-l),Math.max(1,b-t))}
+ var x,h,i;
+ for(x=-32;x<32;x++){var u=(x+32)/64;h=Math.round(11*Math.pow(Math.sin(Math.PI*Math.pow(u,.8)),.75));if(h<1)continue;
+  ctx.fillStyle=col;R(x,-h,1,h*2);ctx.fillStyle=belly;R(x,Math.round(h*.3),1,Math.max(1,Math.round(h*.7)));ctx.fillStyle=rim||col;R(x,-h,1,1)}
+ ctx.fillStyle=col;
+ for(i=0;i<10;i++){var sw=Math.sin(ph)*i*.22;R(-32-i*.8,-(2+i*1.1)+sw,2,3);R(-32-i*.8,i*1.1+sw,2,3)}
+ R(-4,7,9,2);R(-6,9,5,1);
+ ctx.fillStyle=eyeC;R(19,-4,2,2);
+ ctx.fillStyle='rgba(111,227,240,.85)';for(i=-18;i<24;i+=6)R(i,Math.round(7*Math.sin(Math.PI*((i+32)/64))),1,1);
+ ctx.globalAlpha=1;
+ if(eyeGlow)glow(cx+dir*sc*20,cy-3*sc,14*sc,eyeGlow,.55*al)}
+function drawWreck(x,y,sc,al){
+ ctx.save();ctx.globalAlpha=al;ctx.translate(Math.round(x),Math.round(y));ctx.rotate(-.16);ctx.scale(sc,sc);
+ var i;ctx.fillStyle='#2a1e1a';for(i=0;i<9;i++)ctx.fillRect(Math.round(-26+i*1.6),i*2,Math.round(52-i*3.2),2);
+ ctx.fillStyle='#4a362c';ctx.fillRect(-28,-3,56,3);ctx.fillRect(-24,-6,3,3);ctx.fillRect(18,-6,3,3);
+ ctx.fillStyle='#3a2a22';ctx.fillRect(-2,-30,3,28);ctx.fillRect(-12,-24,24,2);
+ ctx.fillStyle='rgba(190,180,160,.6)';ctx.fillRect(-11,-22,9,10);ctx.fillRect(3,-22,8,6);
+ ctx.fillStyle='#ffd23f';ctx.globalAlpha=al*.7;for(i=0;i<4;i++)ctx.fillRect(-16+i*9,4,2,2);
+ ctx.restore()}
+
+/* ----- props (persist for a whole stage) ----- */
+function addProp(o){o.t=0;o.lt=0;o.leave=false;o.dead=false;props.push(o);return o}
+function drawProps(layer,dt){for(var i=props.length-1;i>=0;i--){var p=props[i];if((p.layer||0)!==layer)continue;p.t+=dt;if(p.leave){p.lt+=dt;if(p.lt>1.3){props.splice(i,1);continue}}p.draw(p,dt)}}
+function leaveProps(){props.forEach(function(p){p.leave=true;p.lt=0})}
+function mkAngler(){return addProp({draw:function(p){var c=subC(),u=p.leave?1-EASE(p.lt/1.2):EASE(p.t/1.5),x=lerp(W+34,W*.62,u),y=c.y-8+Math.sin(T*2)*2;
+ ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.scale(3,3);spr(SPR.angler,0,0,true);ctx.restore();
+ glow(x+19.5,y+3,28,'255,210,63',.85*(.72+.28*Math.sin(T*5))*clamp(u*2,0,1))}})}
+function mkChest(){return addProp({open:false,draw:function(p){var c=subC(),tx=W*.76,ty=c.y+14,u=p.leave?0:EASE(p.t/1.2),x=tx,y=p.leave?ty+Math.min(40,p.lt*30):lerp(-34,ty,u*u);
+ if(!p.leave&&p.t>1.2){y=ty-Math.max(0,Math.sin((p.t-1.2)*9)*4*Math.exp(-(p.t-1.2)*3))}
+ var open=p.open;
+ if(open&&!p.leave){var a=.2+.06*Math.sin(T*6);ctx.fillStyle='rgba(255,226,138,'+(a*.9).toFixed(3)+')';ctx.beginPath();ctx.moveTo(x-12,y+6);ctx.lineTo(x-34,-4);ctx.lineTo(x+34,-4);ctx.lineTo(x+12,y+6);ctx.closePath();ctx.fill();glow(x,y+12,26,'255,226,138',.5)}
+ ctx.save();ctx.translate(Math.round(x-21),Math.round(y));ctx.scale(3,3);spr(open?SPR.chestO:SPR.chest,0,open?-2:0,false,p.leave?clamp(1-p.lt,0,1):1);ctx.restore()}})}
+function mkEyes(){var pairs=[],i;for(i=0;i<5;i++)pairs.push({x:12+Math.random()*(W-24),y:18+Math.random()*(H*.34),c:['#ff4d6d','#ffd23f','#6fe3f0','#ff4d6d','#c9a7ff'][i],o:i*.5+Math.random()*.3,b:Math.random()*4});
+ return addProp({layer:1,pairs:pairs,draw:function(p){var c=subC();p.pairs.forEach(function(q){if(Math.abs(q.x-c.x)<30&&Math.abs(q.y-c.y)<26)return;var a=clamp((p.t-q.o)/.7,0,1)*(p.leave?clamp(1-p.lt/1.2,0,1):1);if(((T*.6+q.b)%4)<.18)a*=.1;if(a<.02)return;
+  ctx.globalAlpha=a;glow(q.x+5,q.y+1,10,'255,60,100',.18*a);ctx.fillStyle=q.c;ctx.fillRect(Math.round(q.x),Math.round(q.y),3,2);ctx.fillRect(Math.round(q.x+7),Math.round(q.y),3,2);ctx.fillStyle='#fff';ctx.fillRect(Math.round(q.x+1),Math.round(q.y),1,1);ctx.fillRect(Math.round(q.x+8),Math.round(q.y),1,1);ctx.globalAlpha=1})}})}
+function mkWreck(){return addProp({draw:function(p){var u=EASE(p.t/1.9),y=lerp(H+30,H*.5,u)+(p.leave?p.lt*40:0),al=(p.leave?clamp(1-p.lt/1.2,0,1):1)*.75;drawWreck(W*.5,y,1.5,al);
+ if(!RM&&p.t<2.1&&Math.random()<.5)sparks.push({x:W*.5+(Math.random()-.5)*60,y:y+8,vx:(Math.random()-.5)*8,vy:-10-Math.random()*10,life:.9,c:'#8a8f99'})}})}
+function mkWhale(){return addProp({draw:function(p,dt){var c=subC(),al=clamp(p.t/1.5,0,1)*(p.leave?clamp(1-p.lt/1.2,0,1):1)*.4;drawWhale(W*.5+Math.sin(T*.25)*26,c.y-40+Math.sin(T*.4)*3,1.5,Math.cos(T*.25)>0?-1:1,'#050c18','#0a1628','#ff4d6d',al,T*1.5,'255,60,100','#16355c')}})}
+
+/* ----- event scripts: init / upd / back / front / end ----- */
+function flash(a,c){fx.flash=Math.max(fx.flash,RM?a*.35:a);fx.flashC=c||'255,255,255'}
+function shake(a){fx.shake=RM?0:a}
+var EVF={
+ tentacle:{
+  upd:function(E){var t=E.t,s=E.s;
+   if(t>=.9&&!E.f1){E.f1=1;shake(3);fx.flick=1;fx.redT=1;flash(.9);burst(18)}
+   if(t>=1.15&&!E.f2){E.f2=1;D.drag+=s.drag;camT=camAt(s);cs=2.6}
+   if(t>=1.15&&t<2.9){sub.rot=Math.sin(t*28)*.1;sub.dx=Math.sin(t*37)}
+   if(t>=2.9&&!E.f3){E.f3=1;shake(0);fx.flick=0;fx.redT=0;cs=1;sub.rot=0;sub.dx=0}},
+  front:function(E){var t=E.t,c=subC(),e,k;
+   for(k=0;k<2;k++){var bx=k?W*.06:W*.9,hx=c.x+(k?22:1),hy=c.y+10,tx,ty,amp=7;
+    if(t<.9){e=EASE(t/.9);tx=lerp(bx,hx,e);ty=lerp(H+10,hy,e)}
+    else if(t<2.9){tx=hx;ty=hy;amp=11}
+    else{e=EASE((t-2.9)/.55);tx=lerp(hx,bx,e);ty=lerp(hy,H+10,e)}
+    drawTentacle(tx,ty,bx,amp,t*4+k*2.3)}
+   if(t>=.9&&t<2.95){ctx.fillStyle=TC[0];ctx.fillRect(Math.round(c.x-8),Math.round(c.y),26,4);ctx.fillRect(Math.round(c.x-8),Math.round(c.y+6),26,4);ctx.fillStyle=TC[1];ctx.fillRect(Math.round(c.x-8),Math.round(c.y),26,1);ctx.fillRect(Math.round(c.x-8),Math.round(c.y+6),26,1);ctx.fillStyle=TC[2];for(var q=0;q<7;q++)ctx.fillRect(Math.round(c.x-6+q*4),Math.round(c.y+2),1,1)}}},
+ abyss:{
+  init:function(E){fx.darkT=.82;mkEyes()},
+  upd:function(E){var t=E.t,s=E.s;
+   if(t>=.3&&!E.f1){E.f1=1;D.drag+=s.drag;camT=camAt(s);cs=2;shake(1.4)}
+   if(t>=1.9&&!E.f2){E.f2=1;shake(0);cs=1}}},
+ angler:{
+  init:function(E){mkAngler();fx.flick=1},
+  upd:function(E){var t=E.t;
+   if(t>=1.5&&!E.f1){E.f1=1;flash(.55,'255,230,120');shake(1.8);fx.flick=0}
+   if(t>=1.9&&!E.f2){E.f2=1;shake(0)}}},
+ golden:{
+  upd:function(E,dt){var u=clamp((E.t-.1)/2,0,1);if(u>0&&u<1&&!RM){var p=EVF.golden.pos(E);sparks.push({x:p.x+10+(Math.random()-.5)*10,y:p.y+8+(Math.random()-.5)*8,vx:(Math.random()-.5)*14,vy:(Math.random()-.5)*14,life:.7,c:Math.random()<.5?'#ffe28a':'#ffffff'})}
+   if(E.t>=1.05&&!E.f1){E.f1=1;flash(.22,'255,226,138')}},
+  pos:function(E){var c=subC(),u=clamp((E.t-.1)/2,0,1);return{x:lerp(W+16,-20,u),y:c.y-6+Math.sin(u*9.4)*17}},
+  front:function(E){var p=EVF.golden.pos(E),u=clamp((E.t-.1)/2,0,1);if(u<=0||u>=1)return;glow(p.x+13,p.y+8,26,'255,226,138',.6);ctx.save();ctx.translate(Math.round(p.x),Math.round(p.y));ctx.scale(2,2);spr(SPR.gold,0,0,true);ctx.restore()}},
+ chest:{
+  init:function(E){E.p=mkChest()},
+  upd:function(E){if(E.t>=1.25&&!E.f1){E.f1=1;var c=subC();for(var i=0;i<10;i++)bubbles.push({x:W*.76+(Math.random()-.5)*30,wy:cam+c.y-SY+14+Math.random()*6,r:Math.random()<.5?2:1,v:12+Math.random()*20,ph:Math.random()*6.28})}
+   if(E.t>=1.65&&!E.f2){E.f2=1;E.p.open=true;flash(.35,'255,226,138');burst(14)}}},
+ bubble:{
+  upd:function(E){if(E.t>=1.3&&!E.f1){E.f1=1;var c=subC();for(var i=0;i<14;i++)bubbles.push({x:c.x+(Math.random()-.5)*12,wy:cam+c.y-SY+(Math.random()-.5)*8,r:Math.random()<.5?2:1,v:18+Math.random()*26,ph:Math.random()*6.28});flash(.22,'200,245,255');burst(10)}},
+  front:function(E){if(E.t>=1.3)return;var c=subC(),u=EASE(E.t/1.3),x=c.x+Math.sin(E.t*6)*3*(1-u),y=lerp(H+10,c.y-4,u),r=Math.round(lerp(5,9,u));
+   ctx.fillStyle='rgba(216,243,255,.13)';for(var dy=-r;dy<=r;dy++){var hw=Math.round(Math.sqrt(r*r-dy*dy));ctx.fillRect(Math.round(x-hw),Math.round(y+dy),hw*2,1)}
+   ring(x,y,r,'#d8f3ff',.9);ctx.fillStyle='#fff';ctx.fillRect(Math.round(x-r*.5),Math.round(y-r*.55),2,2)}},
+ whirl:{
+  upd:function(E){var t=E.t,s=E.s,u=clamp((t-.4)/2,0,1);
+   if(t>=.5&&!E.f1){E.f1=1;camT=camAt(s);cs=3.2;shake(1)}
+   if(t>=.4)sub.rot=EASE(u)*Math.PI*4;sub.sc=1-.18*Math.sin(Math.PI*u);
+   if(t>=2.7&&!E.f2){E.f2=1;shake(0);cs=1;flash(.3,'200,245,255');sub.rot=0}},
+  back:function(E){var t=E.t,c=subC(),g=Math.sin(Math.PI*clamp(t/3,0,1)),a,i,k;
+   for(k=0;k<3;k++)for(i=0;i<34;i++){var ang=-T*7+k*2.094+i*.27,r=3+i*3.2*g;ctx.globalAlpha=(1-i/34)*.85*g;ctx.fillStyle=i%3?'#cfeeff':'#ffffff';ctx.fillRect(Math.round(c.x+6+Math.cos(ang)*r*1.25),Math.round(c.y+Math.sin(ang)*r*.62),2,2)}
+   ctx.globalAlpha=1}},
+ storm:{
+  init:function(E){},
+  upd:function(E){var t=E.t;
+   if(t>=.2&&!E.f0){E.f0=1;fx.flick=1}
+   if(t>=.55&&!E.f1){E.f1=1;flash(.45,'160,235,255')}
+   if(t>=.85&&!E.f2){E.f2=1;fx.darkT=.93;flash(.3,'160,235,255')}
+   if(t>=1.6&&!E.f3){E.f3=1;fx.flick=0}}},
+ double:{
+  front:function(E){var c=subC(),t=E.t,y=c.y-26-Math.sin(Math.min(t,1.4)*3.2)*6,w=Math.max(1,Math.round(Math.abs(Math.cos(t*8))*8));
+   glow(c.x+11,y+4,14,'255,210,63',.4);ctx.fillStyle='#ffd23f';ctx.fillRect(Math.round(c.x+11-w/2),Math.round(y),w,9);ctx.fillStyle='#fff2a8';ctx.fillRect(Math.round(c.x+11-w/2),Math.round(y),Math.max(1,w>>2),9);ctx.fillStyle='#b88600';ctx.fillRect(Math.round(c.x+11-w/2),Math.round(y+8),w,1)}},
+ twin:{
+  front:function(E){var t=E.t,c=subC(),u=EASE(t/1.4),y=lerp(H+8,c.y-6,u),x=c.x-11+Math.sin(t*4)*6*(1-u);
+   ctx.save();ctx.globalAlpha=.7*(1-clamp((t-1.5)/.5,0,1));ctx.fillStyle='#bff4ff';ctx.fillRect(Math.round(x+2),Math.round(y+3),16,7);ctx.fillRect(Math.round(x+18),Math.round(y+4),3,5);ctx.fillRect(Math.round(x+6),Math.round(y+1),6,2);ctx.restore();
+   glow(x+11,y+6,18,'142,224,255',.35*(1-u*.4));
+   if(t>1.4){var r=(t-1.4)*55;ring(c.x+11,c.y+6,r,'#bff4ff',clamp(1-(t-1.4)/.9,0,1)*.95);ring(c.x+11,c.y+6,r*.7,'#8ee0ff',clamp(1-(t-1.4)/.9,0,1)*.6)}},
+  upd:function(E){if(E.t>=1.4&&!E.f1){E.f1=1;flash(.3,'160,230,255');burst(12)}}},
+ wreck:{
+  init:function(E){mkWreck()},
+  upd:function(E){if(E.t>=1.9&&!E.f1){E.f1=1;shake(1);flash(.12,'200,190,170')}if(E.t>=2.3&&!E.f2){E.f2=1;shake(0)}}},
+ legend:{
+  init:function(E){fx.aurT=1},
+  upd:function(E){var t=E.t;
+   if(t>.2&&t<3.8&&!RM){var wx=lerp(W+80,-100,clamp((t-.2)/3.6,0,1));sparks.push({x:wx+(Math.random()-.5)*60,y:subC().y-34+(Math.random()-.5)*20,vx:(Math.random()-.5)*10,vy:6+Math.random()*10,life:1.1,c:Math.random()<.6?'#ffd23f':'#ffffff'})}
+   if(t>=1.9&&!E.f1){E.f1=1;flash(.35,'255,226,138')}},
+  front:function(E){var t=E.t;if(t<.2||t>3.8)return;var u=clamp((t-.2)/3.6,0,1),wx=lerp(W+80,-100,u),c=subC();
+   drawWhale(wx,c.y-34,1.4,-1,'#ffd23f','#fff2a8','#7a5200',1,t*4,'255,226,138','#fff7c2');glow(wx,c.y-34,60,'255,226,138',.25)}},
+ leviathan:{
+  init:function(E){fx.redT=.35},
+  upd:function(E){var t=E.t;
+   if(t>=.5&&!E.f1){E.f1=1;shake(2.4)}
+   if(t>=1.2&&!E.f2){E.f2=1;fx.flick=1}
+   if(t>=1.9&&!E.f3){E.f3=1;flash(.5,'255,90,120')}
+   if(t>=3.5&&!E.f4){E.f4=1;shake(0);fx.flick=0;fx.redT=0;mkWhale()}},
+  back:function(E){var t=E.t;if(t<.2||t>3.8)return;var u=clamp((t-.2)/3.6,0,1),wx=lerp(-150,W+170,u),c=subC();
+   drawWhale(wx,c.y+16,2.7,1,'#03070f','#07101d','#ff4d6d',.96,t*3,'255,60,100','#1a3b66')}}
+};
+/* ===== 27 new event animations (animation only: not in the game roll yet) =====
+   Inlined into src.html by build.py (ANIM2 marker).
+   Same API as EVF: init / upd / back / front / end, E.t = seconds since the event started. */
+EVI.swordfish={t:'SWORDFISH',s:'exact fraction only · x1.5',c:'#9fd6ea',dur:3.2};
+EVI.jelly={t:'ELECTRIC JELLY',s:'a wrong answer costs 25',c:'#7df3ff',dur:3.2};
+EVI.sardines={t:'SARDINE RUN',s:'two free hints',c:'#cfe3ee',dur:3.2};
+EVI.merchant={t:'THE MERCHANT',s:'the solution for 60 points',c:'#ff9a6a',dur:3.4};
+EVI.ink={t:'INK CLOUD',s:'read it once · x2',c:'#c9a7ff',dur:3.4};
+EVI.shark={t:'SHARK',s:'one bite costs 40 · x1.5',c:'#8fb4c8',dur:3.6};
+EVI.vent={t:'DEEP VENT',s:'hints cost double · x2.5',c:'#ff7a3c',dur:3.6};
+EVI.siren={t:'THE SIREN',s:'two answers, one is a trap',c:'#ff8fe0',dur:3.8};
+EVI.rival={t:'RIVAL SUB',s:'race it: no hints, +100',c:'#ff5a6e',dur:3.8};
+EVI.glacier={t:'GLACIER',s:'one slip and it is over · x2.5',c:'#bfefff',dur:3.6};
+EVI.dice={t:'DEEP DICE',s:'roll your multiplier',c:'#ffffff',dur:3.6};
+EVI.coin={t:"NEPTUNE'S COIN",s:'heads x2 · tails x0',c:'#ffd23f',dur:3.6};
+EVI.doors={t:'THREE DOORS',s:'pick one · switch?',c:'#ffd23f',dur:4.8};
+EVI.oracle={t:'THE ORACLE',s:'the answer is in this range',c:'#b69cff',dur:3.8};
+EVI.safe={t:'SUNKEN SAFE',s:'the answer is the code · +200',c:'#d0d4dc',dur:4.2};
+EVI.net={t:'FISHING NET',s:'solve 2 to break out',c:'#e0c98a',dur:4.0};
+EVI.paradox={t:'PARADOX',s:'your instinct is wrong · x2.5',c:'#ff9ad5',dur:3.8};
+EVI.quake={t:'SEAQUAKE',s:'two levels harder · x2',c:'#ffb35c',dur:3.6};
+EVI.goldrain={t:'GOLD RAIN',s:'three easy ones · all x2',c:'#ffd23f',dur:4.4};
+EVI.redtide={t:'RED TIDE',s:'mistakes cost double · x2',c:'#ff4d5e',dur:3.8};
+EVI.kraken={t:'KRAKEN',s:'five linked questions · x4',c:'#ff4d6d',dur:6.2};
+EVI.atlantis={t:'ATLANTIS',s:'four rising questions · 2 shields',c:'#6fe3f0',dur:6.0};
+EVI.glitch={t:'GLITCH',s:'legendary problem · x3',c:'#3dffa8',dur:4.2};
+EVI.mirror={t:'THE MIRROR',s:'the world turns over · x2',c:'#bfe3ff',dur:4.2};
+EVI.neptune={t:'NEPTUNE',s:'all your points on one throw',c:'#44e0ff',dur:5.6};
+EVI.ghost={t:'YOUR GHOST',s:'beat your best dive',c:'#bff4ff',dur:4.4};
+EVI.star={t:'FALLING STAR',s:'choose a gift',c:'#fff2a8',dur:4.2};
+var NEWEV={
+ 'Normal':['swordfish','jelly','sardines','merchant','ink','shark','vent','siren','rival','glacier'],
+ 'Rare':['dice','coin','doors','oracle','safe','net','paradox','quake','goldrain','redtide'],
+ 'Crazy':['kraken','atlantis','glitch','mirror','neptune','ghost','star']};
+
+/* ----- helpers ----- */
+function rc(x,y,w,h,c,a){ctx.fillStyle=c;if(a!=null)ctx.globalAlpha=a;ctx.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)));if(a!=null)ctx.globalAlpha=1}
+function pline(x0,y0,x1,y1,c,a){var n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))|0,i,u;ctx.fillStyle=c;ctx.globalAlpha=a==null?1:a;for(i=0;i<=n;i++){u=n?i/n:0;ctx.fillRect(Math.round(x0+(x1-x0)*u),Math.round(y0+(y1-y0)*u),1,1)}ctx.globalAlpha=1}
+function bolt(x0,y0,x1,y1,c1,c2,amp){var n=7,px=x0,py=y0,i,u,nx,ny;for(i=1;i<=n;i++){u=i/n;nx=x0+(x1-x0)*u+(i<n?(Math.random()-.5)*amp:0);ny=y0+(y1-y0)*u+(i<n?(Math.random()-.5)*amp*.6:0);pline(px,py,nx,ny,c1,.5);pline(px+1,py,nx+1,ny,c1,.5);pline(px,py,nx,ny,c2,1);px=nx;py=ny}}
+function txt(s,x,y,size,col,al){ctx.save();ctx.font=size+'px VT323, monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.globalAlpha=al==null?1:al;ctx.fillStyle=col;ctx.fillText(s,Math.round(x),Math.round(y));ctx.restore()}
+function star4(x,y,r,col,a){ctx.globalAlpha=a;ctx.fillStyle=col;ctx.fillRect(Math.round(x-r),Math.round(y),r*2+1,1);ctx.fillRect(Math.round(x),Math.round(y-r),1,r*2+1);if(r>3)ctx.fillRect(Math.round(x-1),Math.round(y-1),3,3);ctx.globalAlpha=1}
+function recolor(s,m){return{w:s.w,h:s.h,p:s.p.map(function(r){return[r[0],r[1],r[2],r[3],m[r[4]]||r[4]]})}}
+SPR.subR=recolor(SPR.sub,{'#ffd23f':'#e8364d','#e8a800':'#a01d33','#fff2a8':'#ffb3bd'});
+SPR.subG=recolor(SPR.sub,{'#ffd23f':'#9fe8ff','#e8a800':'#5fb8e0','#fff2a8':'#e8fbff'});
+var SN=document.createElement('canvas'),snx=SN.getContext('2d');
+function snap(){if(SN.width!==cv.width||SN.height!==cv.height){SN.width=cv.width;SN.height=cv.height}snx.clearRect(0,0,SN.width,SN.height);snx.drawImage(cv,0,0);return SN}
+function spindle(cx,cy,len,hh,dir,col,belly,al,ph){
+ ctx.globalAlpha=al==null?1:al;var x,u,h,X,i,sw,tx;
+ for(x=-len;x<=len;x++){u=(x+len)/(2*len);h=Math.round(hh*Math.pow(Math.sin(Math.PI*Math.pow(u,.7)),.85));if(h<1)continue;X=Math.round(cx+dir*x);
+  ctx.fillStyle=col;ctx.fillRect(X,Math.round(cy-h),1,h*2);ctx.fillStyle=belly;ctx.fillRect(X,Math.round(cy+h*.2),1,Math.max(1,Math.round(h*.8)))}
+ tx=cx-dir*len;ctx.fillStyle=col;
+ for(i=0;i<hh*1.3;i++){sw=Math.sin(ph||0)*i*.3;ctx.fillRect(Math.round(tx-dir*i*.8),Math.round(cy-i+sw),1,2);ctx.fillRect(Math.round(tx-dir*i*.8),Math.round(cy+i*.6+sw),1,2)}
+ ctx.globalAlpha=1}
+function drawShark(cx,cy,len,hh,dir,j,al,dark){
+ var col=dark?'#0b1522':'#5d7f94',bel=dark?'#101c2c':'#dfe9ee',i,fh=Math.round(hh*1.4),fx0=cx-dir*len*.1,w,bx;
+ spindle(cx,cy,len,hh,dir,col,bel,al,Math.sin(T*8)*1.2);
+ ctx.globalAlpha=al;ctx.fillStyle=dark?'#08101c':'#4a6577';
+ for(i=0;i<fh;i++){w=Math.max(1,Math.round((fh-i)*.9));bx=dir>0?fx0-w:fx0;ctx.fillRect(Math.round(bx),Math.round(cy-hh-i),w,1)}
+ if(!dark){var nose=cx+dir*len;rc(cx+dir*(len-8),cy-hh*.4,2,2,'#06111c');rc(cx+dir*(len-8),cy-hh*.4,1,1,'#fff');
+  for(i=0;i<3;i++)rc(cx+dir*(len-15-i*2),cy-2,1,5,'#3d5a6c');
+  if(dir<0){var d=Math.round(j*9),my=Math.round(cy+hh*.15);
+   if(j>0.02){rc(nose,my,13,d,'#6d0f1e');rc(nose+1,my+d,12,2,col);for(i=0;i<6;i++){rc(nose+1+i*2,my,1,2,'#fff');rc(nose+1+i*2,my+d-1,1,2,'#fff')}}
+   else rc(nose,my+1,13,1,'#2d4252')}}
+ ctx.globalAlpha=1}
+
+/* ----- the 27 scripts ----- */
+(function(o){for(var k in o)EVF[k]=o[k]})({
+
+ /* ===== NORMAL ===== */
+ swordfish:{
+  upd:function(E){var t=E.t;if(t>=1.0&&!E.f1){E.f1=1;flash(.55,'255,255,255');shake(2.2);burst(10)}if(t>=1.4&&!E.f2){E.f2=1;shake(0)}},
+  front:function(E){var t=E.t,c=subC(),yy=Math.round(c.y-3),u=clamp((t-.55)/.75,0,1),i;
+   if(t<.55){var a=EASE(t/.5);glow(W-8,yy,18,'255,255,255',.7*a);star4(W-8,yy,Math.round(2+5*a),'#fff',a)}
+   else if(u<1){var x=lerp(W+90,-120,u);
+    for(i=0;i<7;i++)pline(x+26,yy-9+i*3,x+66+i*6,yy-9+i*3,'#dff4ff',.35);
+    pline(x-22,yy,x-54,yy,'#ffffff');pline(x-22,yy+1,x-48,yy+1,'#9fd6ea');
+    spindle(x,yy,22,5,-1,'#5f8fb8','#e6f4fb',1,t*30);
+    rc(x-17,yy-2,2,2,'#06111c');rc(x-17,yy-2,1,1,'#fff');rc(x-2,yy-9,3,4,'#3f6e96')}
+   if(t>=1.0&&t<1.5){var f=1-(t-1)/.5;pline(c.x-18,c.y-12,c.x+30,c.y+16,'#ffffff',f);pline(c.x-17,c.y-12,c.x+31,c.y+16,'#bfefff',f*.7)}}},
+
+ jelly:{
+  upd:function(E){var t=E.t;
+   if(t>=1.2&&!E.f1){E.f1=1;flash(.5,'125,243,255');shake(2);fx.flick=1}
+   if(t>=1.2&&t<2.6){sub.dx=(Math.random()-.5)*2.4;sub.rot=(Math.random()-.5)*.08}
+   if(t>=2.6&&!E.f2){E.f2=1;shake(0);fx.flick=0;sub.dx=0;sub.rot=0}},
+  front:function(E){var t=E.t,c=subC(),jx=c.x+16,jy=lerp(-30,c.y-36,EASE(t/1.1))-(t>2.6?(t-2.6)*(t-2.6)*120:0)+Math.sin(t*3)*2,r=Math.round(15*(1+Math.sin(t*7)*.08)),i,dy,hw;
+   glow(jx,jy+2,r*2.4,'125,243,255',.35);
+   ctx.globalAlpha=.9;for(dy=0;dy<r;dy++){hw=Math.round(Math.sqrt(r*r-dy*dy)*1.15);ctx.fillStyle=dy<3?'#e8ffff':dy<r*.6?'#8ef0ff':'#4fc4e6';ctx.fillRect(Math.round(jx-hw),Math.round(jy-dy),hw*2,1)}
+   ctx.globalAlpha=1;rc(jx-r*1.15,jy,r*2.3+1,2,'#2f9bc4');
+   for(i=0;i<9;i++){var sx=jx-r+i*(r*2/8),L=14+((i*7)%9);for(dy=0;dy<L;dy++){ctx.fillStyle=dy%4<2?'#9ff4ff':'#4fc4e6';ctx.globalAlpha=.8*(1-dy/L);ctx.fillRect(Math.round(sx+Math.sin(t*4+i+dy*.35)*2.2),Math.round(jy+2+dy),1,1)}}
+   ctx.globalAlpha=1;
+   if(t>=1.2&&t<2.6){if(Math.floor(t*14)%2===0)bolt(jx,jy+4,c.x+(Math.random()-.5)*8,c.y-3,'#7df3ff','#ffffff',12);ring(c.x,c.y+2,13+Math.random()*3,'#bff9ff',.5)}}},
+
+ sardines:{
+  init:function(E){E.fs=[];for(var i=0;i<64;i++)E.fs.push({dx:Math.random()*50,ox:(Math.random()-.5)*50+10,oy:(Math.random()-.5)*34,a:Math.random()*6.28,rx:26+Math.random()*14,ry:12+Math.random()*10,s:.8+Math.random()*.4,px:0,d:-1})},
+  upd:function(E){if(E.t>=1.4&&!E.f1){E.f1=1;flash(.12,'220,240,255')}},
+  front:function(E){var t=E.t,c=subC();
+   E.fs.forEach(function(f){var e1=EASE(t/1.4),x,y,an,b,q,dir,bright;
+    if(t<1.4){x=lerp(W+70+f.dx,c.x+f.ox-8,e1);y=c.y-6+f.oy+Math.sin(t*6+f.a)*3}
+    else{an=f.a+(t-1.4)*3.4*f.s;b=EASE((t-1.4)/.45);x=lerp(c.x+f.ox-8,c.x+6+Math.cos(an)*f.rx,b);y=lerp(c.y-6+f.oy,c.y+Math.sin(an)*f.ry,b)}
+    if(t>2.7){q=t-2.7;x-=q*q*160}
+    dir=Math.abs(x-f.px)<.01?f.d:(x>f.px?1:-1);f.d=dir;f.px=x;
+    bright=Math.sin(t*9+f.a*3)>.94;
+    rc(x,y,5,2,'#9fc5d9');rc(x+(dir>0?3:0),y,2,1,'#e8f4fa');rc(x+(dir>0?-2:5),y-1,1,4,'#7aa7c7');rc(x+(dir>0?4:0),y,1,1,'#06111c');if(bright)star4(x+2,y,2,'#fff',1)})}},
+
+ merchant:{
+  front:function(E){var t=E.t,c=subC(),x=lerp(W+40,c.x+34,EASE(t/1.1))+(t>2.9?(t-2.9)*(t-2.9)*60:0),y=c.y+22+Math.sin(t*4)*2,i,h,lp,wv,cw,a;
+   glow(x+2,y-24,22,'255,200,100',.5*(.8+.2*Math.sin(t*9)));rc(x+1,y-22,1,14,'#6b4a2b');rc(x-1,y-26,5,5,'#ffd23f');rc(x,y-25,3,3,'#fff2a8');
+   for(i=0;i<3;i++){lp=Math.sin(t*10+i)*2;rc(x-12-i,y+4+i*2+lp,5,1,'#b83a28');rc(x+8+i,y+4+i*2-lp,5,1,'#b83a28')}
+   for(i=-6;i<=6;i++){h=Math.round(5*Math.sqrt(1-i*i/49));rc(x+i,y-h+1,1,h*2,(i<-4||i>4)?'#b83a28':'#e8553a')}
+   rc(x-4,y,8,2,'#f4a08a');
+   rc(x-4,y-8,2,4,'#e8553a');rc(x+3,y-8,2,4,'#e8553a');rc(x-4,y-9,2,2,'#fff');rc(x+3,y-9,2,2,'#fff');rc(x-3,y-9,1,1,'#06111c');rc(x+4,y-9,1,1,'#06111c');
+   wv=Math.sin(t*8)*2;rc(x-12,y-5+wv,4,3,'#e8553a');rc(x-14,y-8+wv,3,4,'#e8553a');rc(x-12,y-8+wv,2,2,'#b83a28');
+   rc(x+9,y-6,3,5,'#e8553a');rc(x+10,y-11,4,5,'#e8553a');rc(x+12,y-11,2,2,'#b83a28');
+   if(t>1.2){cw=Math.max(1,Math.round(Math.abs(Math.cos(t*8))*6));rc(x+13-cw/2,y-18,cw,6,'#ffd23f');rc(x+13-cw/2,y-18,Math.max(1,cw>>2),6,'#fff2a8');glow(x+13,y-15,12,'255,226,138',.4)}
+   if(t>1.5&&t<3.0){a=clamp(Math.min(t-1.5,3.0-t)*5,0,1);rc(x-34,y-52,38,18,'#f4fbff',a);rc(x-35,y-51,40,16,'#f4fbff',a);rc(x-14,y-35,4,3,'#f4fbff',a);txt('60',x-22,y-43,18,'#0c2f4a',a);ctx.globalAlpha=a;rc(x-8,y-47,7,7,'#ffd23f');rc(x-7,y-46,2,5,'#fff2a8');ctx.globalAlpha=1}}},
+
+ ink:{
+  init:function(E){E.bl=[]},
+  upd:function(E,dt){var t=E.t,c=subC();
+   if(t>=.5&&t<1.8&&Math.random()<.9){var u=(t-.5)/1.3;E.bl.push({x:lerp(W+20,-30,u)+Math.random()*10,y:lerp(c.y+44,c.y-14,u)+(Math.random()-.5)*6,r:5,g:14+Math.random()*12,a:.9})}
+   E.bl.forEach(function(b){b.r=Math.min(46,b.r+b.g*dt);if(E.t>2.8)b.a=Math.max(.5,b.a-dt*.3)});
+   if(t>=1.9&&!E.f1){E.f1=1;fx.darkT=.6;flash(.15,'60,20,90')}},
+  front:function(E){var t=E.t,c=subC(),i,u,sx,sy;
+   if(t>=.5&&t<1.9){u=(t-.5)/1.3;sx=lerp(W+20,-30,u);sy=lerp(c.y+44,c.y-14,u);
+    spindle(sx,sy,8,3,-1,'#b48ad6','#e3cdf5',1,t*30);rc(sx-6,sy-1,2,2,'#fff');rc(sx-6,sy-1,1,1,'#06111c');
+    for(i=0;i<4;i++){var ty=sy-3+i*2;for(var k=0;k<7;k++)rc(sx+8+k,ty+Math.sin(t*14+k+i)*1.2,1,1,'#8a63b3')}
+    if(Math.random()<.5)bubbles.push({x:sx+8,wy:cam+sy-SY,r:1,v:10,ph:0})}
+   E.bl.forEach(function(b){glow(b.x,b.y,b.r,'12,5,26',b.a);glow(b.x,b.y,b.r*.7,'12,5,26',b.a*.7)})}},
+
+ shark:{
+  init:function(E){fx.darkT=.4},
+  upd:function(E){var t=E.t;
+   if(t>=1.0&&!E.f0){E.f0=1;fx.redT=.5}
+   if(t>=1.8&&!E.f1){E.f1=1;flash(.6,'255,70,90');shake(3.2);sub.rot=.3;sub.dx=-7;burst(14)}
+   if(t>=1.8&&t<2.8){sub.rot*=.93;sub.dx*=.93}
+   if(t>=2.8&&!E.f2){E.f2=1;shake(0);fx.redT=0;sub.rot=0;sub.dx=0}},
+  back:function(E){var t=E.t,c=subC();if(t<2.4){var u=clamp((t-.1)/2.2,0,1);drawShark(lerp(-40,W+50,u),c.y-38,16,3,1,0,.55,true)}},
+  front:function(E){var t=E.t,c=subC(),u=clamp((t-1.2)/1.6,0,1),j;if(t<1.2||u>=1)return;
+   j=t<1.8?clamp((t-1.3)/.35,0,1):Math.max(0,1-(t-1.8)*14);drawShark(lerp(W+90,-100,u),c.y+8,26,7,-1,j,1,false)}},
+
+ vent:{
+  init:function(E){E.pk=[];E.rk=[];for(var i=0;i<60;i++)E.rk.push(Math.random())},
+  h:function(t){return t<3.1?H*.5*EASE((t-.2)/1.1):H*.5*(1-EASE((t-3.1)/.5))},
+  upd:function(E,dt){var t=E.t,i,h=EVF.vent.h(t);
+   if(t>=.2&&!E.f0){E.f0=1;shake(1.4);fx.redT=.45}
+   if(t>=1.0&&!E.f1){E.f1=1;shake(2.4);flash(.4,'255,140,60')}
+   if(t>=1.9&&!E.f2){E.f2=1;shake(.9)}
+   if(t>=3.0&&!E.f3){E.f3=1;shake(0);fx.redT=0}
+   if(t>=1.0&&t<3.0)for(i=0;i<3;i++)E.pk.push({x:W*.62+(Math.random()-.5)*8,y:H-h+4,vx:(Math.random()-.5)*14,vy:-(35+Math.random()*50),l:0,m:1.4+Math.random(),k:Math.random()<.3?1:0});
+   for(i=E.pk.length-1;i>=0;i--){var p=E.pk[i];p.l+=dt;if(p.l>p.m){E.pk.splice(i,1);continue}p.x+=p.vx*dt+Math.sin(p.l*3+i)*.3;p.y+=p.vy*dt;p.vy*=.985}
+   sub.dy=(t>=.9&&t<3.4)?Math.sin(t*34)*.7:0},
+  back:function(E){var t=E.t,h=EVF.vent.h(t),cx=W*.62,y,hw,i,a=clamp(t/1,0,1)*(t>3.2?clamp(1-(t-3.2)/.4,0,1):1);
+   var g=ctx.createLinearGradient(0,H,0,H*.45);g.addColorStop(0,'rgba(255,90,20,'+(.4*a).toFixed(3)+')');g.addColorStop(1,'rgba(255,90,20,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+   if(h<2)return;
+   for(y=H-h;y<=H;y++){hw=Math.round(8+(y-(H-h))/h*26+((y*7)%5)-2);rc(cx-hw,y,hw*2,1,'#1b1215');rc(cx-hw,y,2,1,'#3a2428');rc(cx+hw-2,y,2,1,'#0e0a0c')}
+   for(i=0;i<E.rk.length;i++){var rk=E.rk[i];if(rk*h<4)continue;ctx.globalAlpha=.55+.45*Math.sin(t*5+i);rc(cx+(E.rk[(i+7)%60]-.5)*(10+rk*34),H-h+rk*h,1,3+(i%3),'#ff7a2a');ctx.globalAlpha=1}
+   if(t>=.9&&t<3.4){glow(cx,H-h,38,'255,110,40',.85);rc(cx-6,H-h,12,3,'#ffb050');rc(cx-4,H-h+1,8,2,'#fff0a0')}},
+  front:function(E){E.pk.forEach(function(p){var k=1-p.l/p.m;if(p.k){rc(p.x,p.y,2,2,'#ffb050',k);rc(p.x,p.y,1,1,'#fff0a0',k)}else{var s=2+p.l*3;rc(p.x-s/2,p.y,s,s,'#1a1416',.7*k)}})}},
+
+ siren:{
+  init:function(E){E.nt=[];E.nn=0},
+  pos:function(t){var c=subC();return{x:lerp(-26,c.x-42,EASE(t/1.2))-(t>3.3?(t-3.3)*(t-3.3)*90:0),y:c.y-4+Math.sin(t*2)*3}},
+  upd:function(E,dt){var t=E.t;
+   if(t>=.8&&t<2.7&&t>E.nn){E.nn=t+.26;var m=EVF.siren.pos(t);E.nt.push({x:m.x+10,y:m.y-4,l:0,c:['#ff8fe0','#6fe3f0','#ffd23f'][E.nt.length%3]})}
+   E.nt.forEach(function(n){n.l+=dt;n.x+=24*dt;n.y+=Math.sin(n.l*5)*.5-6*dt});
+   if(t<2.7){sub.dx=-EASE(t/2.4)*10;sub.rot=-EASE(t/2.4)*.1}
+   if(t>=2.7&&!E.f1){E.f1=1;flash(.5,'255,40,70');shake(2);sub.dx=0;sub.rot=0;E.nt.forEach(function(n){n.c='#ff2040'});burst(8)}
+   if(t>=3.0&&!E.f2){E.f2=1;shake(0)}},
+  front:function(E){var t=E.t,m=EVF.siren.pos(t),x=m.x,y=m.y,fang=t>=2.7,i,k;
+   glow(x,y+10,34,'255,143,224',fang?.15:.3);
+   for(k=0;k<5;k++)for(i=0;i<18;i++)rc(x-3-i*1.3,y-4+k*2+Math.sin(t*3+i*.3+k)*2+i*.2,2,2,k%2?'#34e0c8':'#e04fc0');
+   for(i=0;i<22;i++){var u=i/21,tx=x-4-u*14+Math.sin(t*5-u*4)*4*u,ty=y+16+u*26,w=Math.round(lerp(8,2,u));rc(tx-w/2,ty,w,2,i%4<2?'#2fc7a5':'#1d9a86')}
+   var fx2=x-18+Math.sin(t*5-4)*4,fy2=y+42;for(i=0;i<8;i++){rc(fx2-i*1.2,fy2+i-1,2,2,'#e04fc0');rc(fx2+2+i*.6,fy2+i*1.1,2,2,'#e04fc0')}
+   rc(x-3,y+5,7,10,'#f0c7b0');rc(x-3,y+9,7,3,'#34e0c8');rc(x+3,y+7,4,2,'#f0c7b0');rc(x+6,y+3,2,5,'#f0c7b0');
+   for(i=-4;i<=4;i++){var hh=Math.round(4.2*Math.sqrt(1-i*i/21));rc(x+i,y-hh,1,hh*2,'#f0c7b0')}
+   rc(x+1,y-1,2,2,fang?'#ff2040':'#ffffff');rc(x+2,y-1,1,1,fang?'#ffe0e0':'#2a1060');
+   if(fang){rc(x+2,y+2,3,2,'#6d0f1e');rc(x+2,y+2,1,2,'#fff');rc(x+4,y+2,1,2,'#fff')}else rc(x+3,y+2,2,1,'#c0405a');
+   E.nt.forEach(function(n){var a=clamp(1.6-n.l*.6,0,1);rc(n.x,n.y+4,3,2,n.c,a);rc(n.x+2,n.y,1,5,n.c,a);rc(n.x+2,n.y,3,1,n.c,a)})}},
+
+ rival:{
+  upd:function(E){var t=E.t;
+   if(t>=1.0&&!E.f1){E.f1=1;flash(.3,'255,255,255')}
+   if(t>=1.0&&t<2.8)sub.dx=Math.sin(t*5)*4;
+   if(t>=2.8&&!E.f2){E.f2=1;sub.dx=0;flash(.35,'255,226,138');burst(16)}},
+  back:function(E){var t=E.t,i,a=clamp(Math.min(t-.2,3.0-t)*2,0,1)*.28;ctx.fillStyle='#dff4ff';ctx.globalAlpha=a;for(i=0;i<16;i++){var y=((i*53+t*260)%(H+40)+(H+40))%(H+40)-20;ctx.fillRect((i*37)%W,Math.round(H-y),1,10+(i%3)*6)}ctx.globalAlpha=1},
+  front:function(E){var t=E.t,c=subC(),rx=lerp(-34,c.x-42,EASE(t/1.0)),ry=c.y+3+(t>1?Math.sin(t*5)*4:0),i;
+   if(t>2.8){var q=t-2.8;rx+=q*q*30;ry+=q*q*120}
+   ctx.save();ctx.translate(Math.round(rx),Math.round(ry));ctx.translate(-11,-6);spr(SPR.subR,0,0,false);ctx.restore();
+   glow(rx+12,ry+1,16,'255,90,110',.35);
+   for(i=0;i<3;i++){rc(rx-14-i*3,ry+1+Math.sin(t*20+i),2+(i%2),2,i?'#ff9a4a':'#ffe28a',.9-i*.25);rc(c.x-14-i*3,c.y+1+Math.sin(t*20+i),2+(i%2),2,i?'#ff9a4a':'#ffe28a',.9-i*.25)}
+   if(t>1.0&&t<2.4){var a=clamp(Math.min(t-1.0,2.4-t)*4,0,1);glow(c.x-21,c.y-26,22,'255,200,120',.5*a);txt('VS',c.x-21,c.y-26,24,'#ffffff',a)}
+   if(t>2.8){var fy=lerp(-20,c.y-34,EASE((t-2.8)/.5)),k,j;rc(c.x-1,fy-4,2,20,'#d0d4dc');for(k=0;k<6;k++)for(j=0;j<3;j++)rc(c.x+1+k*4,fy-4+j*4+Math.sin(t*9+k*.7)*1.5,4,4,(k+j)%2?'#101820':'#f4fbff')}}},
+
+ glacier:{
+  init:function(E){E.sp=[];for(var i=0;i<40;i++)E.sp.push([Math.random(),6+Math.random()*12])},
+  upd:function(E){var t=E.t,c=subC(),i;
+   if(t>=1.4&&!E.f1){E.f1=1;shake(1.6);flash(.2,'200,240,255')}
+   if(t>=1.8&&!E.f2){E.f2=1;E.fr=true}
+   if(t>=1.8&&t<3.0)sub.rot=Math.sin(t*38)*.025;
+   if(t>=3.0&&!E.f3){E.f3=1;E.fr=false;sub.rot=0;shake(2);flash(.6,'230,250,255');for(i=0;i<28;i++){var an=Math.random()*6.28,s=25+Math.random()*50;sparks.push({x:c.x,y:c.y,vx:Math.cos(an)*s,vy:Math.sin(an)*s-15,life:.9,c:Math.random()<.5?'#e8fbff':'#9fdfff'})}}
+   if(t>=3.3&&!E.f4){E.f4=1;shake(0)}},
+  front:function(E){var t=E.t,c=subC(),i,x,k,fr=EASE((t-1.4)/.9)*(t>3.0?1-EASE((t-3.0)/.6):1),by=lerp(-70,c.y-40,EASE(t/1.4))-(t>3.2?(t-3.2)*(t-3.2)*100:0)+Math.sin(t*2)*1.5;
+   for(x=-30;x<=30;x++){var yb=by+22*(1-Math.abs(x)/30)+((x*7)%4),X=c.x-6+x;ctx.fillStyle=x>8?'#6fb4d6':'#a9dff2';ctx.globalAlpha=.92;ctx.fillRect(Math.round(X),-5,1,Math.round(yb+5));if(x<-27)rc(X,-5,1,yb+5,'#e8fbff')}
+   ctx.globalAlpha=1;pline(c.x-20,by-10,c.x-8,by+14,'#e8fbff',.7);pline(c.x+6,by-24,c.x+14,by+6,'#e8fbff',.6);pline(c.x-8,by+14,c.x-2,by+22,'#e8fbff',.6);
+   if(fr>.02){for(i=0;i<40;i++){var len=E.sp[i][1]*fr,pos=E.sp[i][0];for(k=0;k<len;k++){var w=Math.max(1,Math.round((len-k)/3));rc(pos*W-w/2,k,w,1,'#e8fbff',.8);rc(pos*W-w/2,H-1-k,w,1,'#e8fbff',.8);rc(k,pos*H-w/2,1,w,'#e8fbff',.8);rc(W-1-k,pos*H-w/2,1,w,'#e8fbff',.8)}}}
+   if(E.fr){rc(c.x-14,c.y-8,28,17,'#bff4ff',.5);rc(c.x-14,c.y-8,28,1,'#ffffff',.9);rc(c.x-14,c.y+8,28,1,'#9fdfff',.9);rc(c.x-14,c.y-8,1,17,'#ffffff',.9);rc(c.x+13,c.y-8,1,17,'#9fdfff',.9);
+    if(Math.floor(t*6)%2)star4(c.x-9,c.y-4,3,'#fff',1);else star4(c.x+8,c.y+3,3,'#fff',1)}}},
+
+ /* ===== RARE ===== */
+ dice:{
+  init:function(E){E.face=1+Math.floor(Math.random()*6)},
+  upd:function(E){var t=E.t;if(t>=1.0&&!E.f1){E.f1=1;shake(1.2)}if(t>=1.7&&!E.f2){E.f2=1;shake(.8)}if(t>=1.95&&!E.f3){E.f3=1;shake(0);flash(.3,'255,255,255');burst(16)}},
+  front:function(E){var t=E.t,c=subC(),ly=c.y-34,y,rot,sx=1,face,al=1,u;
+   if(t<1.0)y=lerp(-30,ly,t*t);else if(t<1.7){u=(t-1.0)/.7;y=ly-Math.sin(u*Math.PI)*20}else if(t<1.95){u=(t-1.7)/.25;y=ly-Math.sin(u*Math.PI)*5}else y=ly;
+   if(t<1.95){rot=t*9;sx=Math.abs(Math.cos(t*7))*.55+.45;face=1+(Math.floor(t*16)%6)}else{rot=(1-clamp((t-1.95)/.3,0,1))*Math.sin(t*9)*.3;face=E.face}
+   if(t>3.0)al=clamp(1-(t-3.0)/.5,0,1);
+   glow(c.x,y,26,'255,255,255',(.18+(t>1.95?.2:0))*al);
+   ctx.save();ctx.globalAlpha=al;ctx.translate(Math.round(c.x),Math.round(y));ctx.rotate(rot);ctx.scale(sx,1);
+   var S=26,h=S/2,G={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[face],g=S/4.2;
+   ctx.fillStyle='#bdbdb2';ctx.fillRect(-h+1,-h+1,S,S);ctx.fillStyle='#f6f6f0';ctx.fillRect(-h,-h,S-1,S-1);ctx.fillStyle='#fff';ctx.fillRect(-h,-h,S-1,2);ctx.fillRect(-h,-h,2,S-1);
+   ctx.fillStyle=face===1?'#d8324a':'#1a1a22';G.forEach(function(k){ctx.fillRect(Math.round((k%3-1)*g*1.25-1.5),Math.round((Math.floor(k/3)-1)*g*1.25-1.5),3,3)});
+   ctx.restore();
+   if(t>=1.95)txt('x'+(E.face/2),c.x,y-24,22,'#ffe28a',al)}},
+
+ coin:{
+  init:function(E){E.heads=Math.random()<.5;E.N=E.heads?10:11},
+  pos:function(E,t){var c=subC(),u=clamp((t-.4)/2.0,0,1);return{y:lerp(c.y-10,c.y-30,EASE(u))-Math.sin(u*Math.PI)*44,u:u}},
+  upd:function(E){var t=E.t,c=subC();if(t>=.4&&!E.f0){E.f0=1;for(var i=0;i<8;i++)bubbles.push({x:c.x+(Math.random()-.5)*14,wy:cam+c.y-SY-6,r:1,v:24+Math.random()*20,ph:Math.random()*6})}
+   if(t>=2.4&&!E.f1){E.f1=1;flash(.35,'255,226,138');burst(18)}},
+  front:function(E){var t=E.t,c=subC(),p=EVF.coin.pos(E,t),u=p.u,rot=Math.PI*E.N*(1-(1-u)*(1-u)),s=Math.cos(rot),face=s>0?0:1,sc=Math.max(.05,Math.abs(s)),r=12,yy,hw,xx,k,x=c.x+(t>2.4?Math.sin(t*22)*1.5*Math.exp(-(t-2.4)*4):0),y=p.y,al=t>3.2?clamp(1-(t-3.2)/.35,0,1):1;
+   glow(x,y,24,'255,226,138',.35*al);
+   ctx.save();ctx.globalAlpha=al;ctx.translate(Math.round(x),Math.round(y));ctx.scale(1,sc);
+   for(yy=-r;yy<=r;yy++){hw=Math.round(Math.sqrt(r*r-yy*yy));ctx.fillStyle='#b88600';ctx.fillRect(-hw,yy,hw*2,1)}
+   for(yy=-r+2;yy<=r-2;yy++){hw=Math.round(Math.sqrt((r-2)*(r-2)-yy*yy));ctx.fillStyle='#ffd23f';ctx.fillRect(-hw,yy,hw*2,1)}
+   ctx.fillStyle='#fff2a8';ctx.fillRect(-r+3,-r/2,3,2);ctx.fillStyle='#8a6200';
+   if(face===0){ctx.fillRect(-1,-7,2,15);ctx.fillRect(-5,-7,2,6);ctx.fillRect(3,-7,2,6);ctx.fillRect(-5,-1,10,2);ctx.fillRect(-1,-9,2,3);ctx.fillRect(-5,-9,2,3);ctx.fillRect(3,-9,2,3)}
+   else{for(k=0;k<3;k++)for(xx=-6;xx<=5;xx++)ctx.fillRect(xx,-5+k*4+Math.round(Math.sin(xx*.9)*1.5),1,2)}
+   ctx.restore();
+   if(t>2.4){var q=t-2.4;ring(c.x,y+12,q*28,'#ffe28a',clamp(1-q/.8,0,1)*.8);if(t>2.5)txt(E.heads?'x2':'x0',c.x,y-22,24,E.heads?'#ffd23f':'#ff6a7a',al)}}},
+
+ doors:{
+  upd:function(E){var t=E.t;if(t>=1.8&&!E.f1){E.f1=1;shake(1)}if(t>=2.0&&!E.f1b){E.f1b=1;shake(0)}if(t>=3.5&&!E.f2){E.f2=1;flash(.5,'255,226,138');burst(22)}},
+  front:function(E){var t=E.t,c=subC(),rise=EASE(t/.8),yb=c.y+38+(1-rise)*70,w=22,h=38,i,idx,ax,ay,o2=EASE((t-1.8)/.5),o0=EASE((t-3.5)/.5),out=t>4.3?EASE((t-4.3)/.5):0;
+   yb+=out*70;
+   idx=t<2.6?1:lerp(1,0,EASE((t-2.6)/.6));ax=c.x+(idx-1)*32;
+   if(t>.6&&t<4.2){ctx.fillStyle='rgba(255,226,138,.1)';ctx.beginPath();ctx.moveTo(ax-4,-4);ctx.lineTo(ax+4,-4);ctx.lineTo(ax+22,yb);ctx.lineTo(ax-22,yb);ctx.closePath();ctx.fill()}
+   if(o0>0)glow(c.x-32,yb-18,36,'255,226,138',.7*o0*(1-out));
+   for(i=0;i<3;i++){var cx=c.x+(i-1)*32,open=i===2?o2:i===0?o0:0,kind=i===0?'gold':'dark';
+    var x0=cx-w/2,y0=yb-h,r=w/2,yy,hw,lw;
+    ctx.fillStyle='#2a1810';ctx.fillRect(Math.round(x0-2),Math.round(y0+r-2),w+4,h-r+2);for(yy=-r-2;yy<=0;yy++){hw=Math.round(Math.sqrt((r+2)*(r+2)-yy*yy));ctx.fillRect(Math.round(cx-hw),Math.round(y0+r+yy),hw*2,1)}
+    if(open>0){ctx.fillStyle=kind==='gold'?'#ffe28a':'#07040a';ctx.fillRect(Math.round(x0),Math.round(y0+r),w,h-r);for(yy=-r;yy<=0;yy++){hw=Math.round(Math.sqrt(r*r-yy*yy));ctx.fillRect(Math.round(cx-hw),Math.round(y0+r+yy),hw*2,1)}
+     if(kind==='dark'){rc(cx-5,y0+r+4,3,2,'#ff2a44');rc(cx+3,y0+r+4,3,2,'#ff2a44')}else{rc(cx-3,y0+r+8,6,4,'#ffd23f');rc(cx-2,y0+r+8,2,1,'#fff')}}
+    lw=Math.max(3,Math.round(w*(1-open*.8)));ctx.fillStyle='#8a5a2b';
+    for(yy=-r;yy<=0;yy++){hw=Math.round(Math.sqrt(r*r-yy*yy));var l=Math.max(cx-hw,x0),rr=Math.min(cx+hw,x0+lw);if(rr>l)ctx.fillRect(Math.round(l),Math.round(y0+r+yy),Math.round(rr-l),1)}
+    ctx.fillRect(Math.round(x0),Math.round(y0+r),lw,h-r);
+    ctx.fillStyle='#6b4423';for(var k=1;k<3;k++)if(k*w/3<lw)ctx.fillRect(Math.round(x0+k*w/3),Math.round(y0+5),1,h-5);
+    rc(x0+lw-5,yb-h*.42,2,2,'#ffd23f');
+    if(open<.2)txt(''+(i+1),cx,y0+r+4,16,'#ffe9a8')}
+   if(t>.8&&t<4.2){ay=yb-h-12+Math.sin(t*6)*2;rc(ax-1,ay,3,5,'#ffd23f');for(i=0;i<4;i++)rc(ax-3+i,ay+5+i,7-i*2,1,'#ffd23f');
+    if(t>2.3&&t<3.3)txt('switch?',ax+8,ay-9,16,'#ffffff',clamp(Math.min(t-2.3,3.3-t)*5,0,1))}}},
+
+ oracle:{
+  init:function(E){fx.darkT=.5},
+  upd:function(E){if(E.t>=1.6&&!E.f1){E.f1=1;flash(.25,'190,160,255')}},
+  front:function(E){var t=E.t,c=subC(),ex=c.x,ey=c.y-42,open=EASE((t-.4)/.9)*(t>3.3?1-EASE((t-3.3)/.4):1),rx=34,ry=17*open,a=EASE(t/.6)*(t>3.4?clamp(1-(t-3.4)/.4,0,1):1),px=ex+Math.sin(t*1.2)*5,x;
+   glow(ex,ey,60,'182,156,255',.5*a*(.8+.2*Math.sin(t*5)));
+   if(t>1.4&&t<3.3){ctx.fillStyle='rgba(190,160,255,'+(.1+.04*Math.sin(t*9)).toFixed(3)+')';ctx.beginPath();ctx.moveTo(ex-8,ey+6);ctx.lineTo(ex+8,ey+6);ctx.lineTo(c.x+22,c.y+16);ctx.lineTo(c.x-22,c.y+16);ctx.closePath();ctx.fill()}
+   if(ry>.6){ctx.save();ctx.beginPath();ctx.ellipse(ex,ey,rx,ry,0,0,6.2832);ctx.clip();
+    ctx.fillStyle='#e9ddff';ctx.fillRect(ex-rx,ey-ry,rx*2,ry*2);
+    var g=ctx.createRadialGradient(px,ey,1,px,ey,13);g.addColorStop(0,'#6fe3f0');g.addColorStop(.55,'#7a4fff');g.addColorStop(1,'#2a1060');ctx.fillStyle=g;ctx.beginPath();ctx.arc(px,ey,13,0,6.2832);ctx.fill();
+    ctx.fillStyle='#050010';ctx.beginPath();ctx.ellipse(px,ey,3+Math.sin(t*3),10,0,0,6.2832);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(Math.round(px-3),Math.round(ey-6),2,2);ctx.restore();
+    for(x=-rx;x<=rx;x++){var yy=ry*Math.sqrt(1-x*x/(rx*rx));rc(ex+x,ey-yy,1,1,'#2a1060');rc(ex+x,ey+yy,1,1,'#2a1060')}}
+   if(t>1.8&&t<3.3){var ta=EASE((t-1.8)/.4)*(t>3.0?1-EASE((t-3.0)/.3):1);glow(c.x,c.y-16,40,'182,156,255',.4*ta);txt('[ 0.2 , 0.5 ]',c.x,c.y-18,18,'#ffffff',ta)}}},
+
+ safe:{
+  upd:function(E){var t=E.t,c=subC(),i;
+   if(t>=1.0&&!E.f1){E.f1=1;shake(2);for(i=0;i<10;i++)bubbles.push({x:c.x+8+Math.random()*40,wy:cam+c.y-SY+30,r:Math.random()<.5?2:1,v:10+Math.random()*20,ph:Math.random()*6.28})}
+   if(t>=1.4&&!E.f1b){E.f1b=1;shake(0)}
+   if(t>=3.2&&!E.f2){E.f2=1;flash(.55,'255,226,138');burst(24);for(i=0;i<20;i++){var an=-Math.random()*3.14,s=30+Math.random()*50;sparks.push({x:c.x+6,y:c.y+30,vx:Math.cos(an)*s,vy:Math.sin(an)*s,life:1.1,c:Math.random()<.6?'#ffd23f':'#fff2a8'})}}},
+  front:function(E){var t=E.t,c=subC(),sx=c.x+6,ty=c.y+34,y,i,open=EASE((t-3.2)/.4),w=44,h=38,x0,y0,lw,ang;
+   y=t<1.0?lerp(-50,ty,t*t):ty-(t<1.3?Math.sin((t-1)/.3*Math.PI)*5:0)+(t>3.9?(t-3.9)*(t-3.9)*150:0);
+   x0=Math.round(sx-w/2);y0=Math.round(y-h/2);
+   rc(x0,y0,w,h,'#4b5260');rc(x0,y0,w,2,'#7a8394');rc(x0,y0,2,h,'#7a8394');rc(x0+w-2,y0,2,h,'#2c313b');rc(x0,y0+h-2,w,2,'#2c313b');
+   rc(x0+3,y0+3,2,2,'#aab2c2');rc(x0+w-5,y0+3,2,2,'#aab2c2');rc(x0+3,y0+h-5,2,2,'#aab2c2');rc(x0+w-5,y0+h-5,2,2,'#aab2c2');
+   if(open>0){rc(x0+5,y0+5,w-10,h-10,'#ffe28a');glow(sx,y,44,'255,226,138',.8*open);for(i=0;i<9;i++)rc(x0+8+(i*13)%(w-16),y0+9+(i*7)%(h-18),2,2,i%3?'#ffd23f':'#fff2a8')}
+   lw=Math.round((w-10)*(1-open*.85));rc(x0+5,y0+5,lw,h-10,'#8a93a3');rc(x0+5,y0+5,lw,1,'#b8c0cf');rc(x0+5,y0+h-6,lw,1,'#5a6272');
+   if(open<.1){var dx=sx-6,dy=y;ang=t<1.2?0:Math.sin(t*3)*2.4*Math.min(1,t-1.2);
+    for(i=0;i<24;i++){var a2=i/24*6.2832+ang,rr=i%6===0?10:9;rc(dx+Math.cos(a2)*rr,dy+Math.sin(a2)*rr,1,1,i%6===0?'#ffffff':'#c9d0dc')}
+    rc(dx-2,dy-2,5,5,'#2c313b');pline(dx,dy,dx+Math.cos(ang-1.57)*7,dy+Math.sin(ang-1.57)*7,'#ff4d6d');
+    for(i=0;i<3;i++)rc(sx+10,y-12+i*5,3,3,t>1.9+i*.55?'#6fe39a':'#ff4d5e');
+    if(t<3.0)rc(sx+8,y+6,9,2,'#d6dbe6');else rc(sx+11,y+2,2,9,'#d6dbe6')}}},
+
+ net:{
+  upd:function(E){var t=E.t;
+   if(t>=1.2&&t<3.1){sub.dx=Math.sin(t*26)*2;sub.rot=Math.sin(t*19)*.07}
+   if(t>=1.2&&!E.f1){E.f1=1;shake(1.4);flash(.2,'230,210,160')}
+   if(t>=2.4&&t<3.2)sub.dy=-EASE((t-2.4)/.8)*14;
+   if(t>=3.2&&!E.f2){E.f2=1;sub.dx=0;sub.rot=0;sub.dy=0;shake(0);flash(.45,'255,255,255');burst(14)}},
+  front:function(E){var t=E.t,c=subC(),R=t<1.2?34:lerp(34,18,EASE((t-1.2)/1.1)),cy,al=1,N=14,M=5,i,j,pts=[];
+   if(t>=2.3)R=18+Math.sin(t*20)*.8;
+   cy=t<1.2?lerp(-40,c.y,EASE(t/1.2)):c.y;
+   if(t>=3.2){var q=t-3.2;cy=c.y+q*q*160;al=clamp(1-q/.6,0,1)}
+   for(i=0;i<=M;i++){pts[i]=[];for(j=0;j<N;j++){var a=j/N*6.2832,rr=R*i/M;pts[i][j]=[c.x+Math.cos(a)*rr,cy+Math.sin(a)*rr*.75]}}
+   for(i=0;i<=M;i++)for(j=0;j<N;j++){var p=pts[i][j],n=pts[i][(j+1)%N];if(i>0)pline(p[0],p[1],n[0],n[1],'#e6d3a3',al);if(i<M)pline(p[0],p[1],pts[i+1][j][0],pts[i+1][j][1],'#c9b27a',al*.9)}
+   for(j=0;j<N;j+=2)rc(pts[M][j][0]-1,pts[M][j][1]-1,3,3,'#e8553a',al);
+   if(t<3.2)pline(c.x,cy-R*.75,c.x,-4,'#a08a5a',al)}},
+
+ paradox:{
+  upd:function(E){var t=E.t;if(t>=1.0&&!E.f0){E.f0=1;fx.aurT=.7}if(t>=2.8&&!E.f1){E.f1=1;flash(.3,'255,200,235')}if(t>=3.4&&!E.f2){E.f2=1;fx.aurT=0}},
+  back:function(E){var t=E.t,c=subC(),g=clamp((t-.9)/.4,0,1)*clamp((2.9-t)/.4,0,1),off;
+   if(g>0){off=lerp(46,6,EASE((t-.9)/1.8));[-1,1].forEach(function(d){ctx.save();ctx.translate(Math.round(c.x+d*off),Math.round(c.y));ctx.translate(-11,-6);spr(SPR.subG,0,0,false,.5*g);ctx.restore()})}},
+  front:function(E){var t=E.t,c=subC(),i,a=EASE(t/.6)*(t>3.4?clamp(1-(t-3.4)/.3,0,1):1),u,d,sxs;
+   for(i=0;i<110;i++){u=i/110*6.2832+T*1.6;d=1+Math.sin(u)*Math.sin(u);ctx.globalAlpha=a*(.35+.65*((i/110+T*.4)%1));ctx.fillStyle='hsl('+Math.round((i/110*360+T*80)%360)+',90%,70%)';ctx.fillRect(Math.round(c.x+40*Math.cos(u)/d),Math.round(c.y-6+24*Math.sin(u)*Math.cos(u)/d),2,2)}
+   ctx.globalAlpha=1;
+   for(i=0;i<6;i++){var an=T*1.2+i*1.047;txt('?',c.x+Math.cos(an)*48,c.y-6+Math.sin(an)*26,14,'#ffd0ee',.6*a*(.5+.5*Math.sin(T*3+i)))}
+   glow(c.x,c.y-42,22,'255,154,213',.5*a);sxs=Math.cos(t*4);if(Math.abs(sxs)<.06)sxs=.06;
+   ctx.save();ctx.translate(Math.round(c.x),Math.round(c.y-42));ctx.scale(sxs,1);txt(t<2.9?'?':'!',0,0,40,'#ffffff',a);ctx.restore()}},
+
+ quake:{
+  init:function(E){E.rk=[];E.du=[]},
+  upd:function(E,dt){var t=E.t,c=subC();
+   if(t>=.2&&!E.f0){E.f0=1;shake(1.2)}if(t>=1.0&&!E.f1){E.f1=1;shake(3.4);flash(.35,'255,200,140')}if(t>=2.6&&!E.f2){E.f2=1;shake(1)}if(t>=3.2&&!E.f3){E.f3=1;shake(0);sub.dy=0}
+   if(t>=.2&&t<3.2)sub.dy=(Math.random()-.5)*2.6*((t>1&&t<2.6)?1:.4);
+   if(t>=1.0&&t<2.7&&E.rk.length<22&&Math.random()<.5)E.rk.push({x:12+Math.random()*(W-24),y:-8,vy:20+Math.random()*30,r:Math.random()*6.28,vr:(Math.random()-.5)*6,s:3+Math.random()*4,hit:false,j:[1,.8+Math.random()*.4,1,.8+Math.random()*.4,1,.8+Math.random()*.4]});
+   E.rk.forEach(function(k){k.vy+=150*dt;k.y+=k.vy*dt;k.r+=k.vr*dt;if(!k.hit&&Math.abs(k.x-c.x)<13&&Math.abs(k.y-c.y)<8){k.hit=true;k.vy=-45;k.vr*=2;burst(4);shake(3.8)}});
+   if(t>=.8&&t<2.8&&Math.random()<.9)E.du.push({x:Math.random()*W,y:H+8,r:6,vy:-(14+Math.random()*18),a:.5});
+   E.du.forEach(function(d){d.y+=d.vy*dt;d.r+=dt*14;if(E.t>2.8)d.a=Math.max(0,d.a-dt*.35)})},
+  front:function(E){E.du.forEach(function(d){glow(d.x,d.y,d.r,'140,110,80',d.a*.6)});
+   E.rk.forEach(function(k){if(k.y>H+12)return;ctx.save();ctx.translate(Math.round(k.x),Math.round(k.y));ctx.rotate(k.r);ctx.beginPath();for(var i=0;i<6;i++){var a=i/6*6.2832;ctx.lineTo(Math.cos(a)*k.s*2*k.j[i],Math.sin(a)*k.s*2*k.j[i])}ctx.closePath();ctx.fillStyle='#5a4a42';ctx.fill();ctx.fillStyle='#8a7468';ctx.fillRect(-k.s,-k.s*1.2,k.s,2);ctx.restore()})}},
+
+ goldrain:{
+  init:function(E){E.cn=[];for(var i=0;i<90;i++)E.cn.push({x:Math.random()*W,d:Math.random()*2.6,v:55+Math.random()*60,ph:Math.random()*6.28,sz:3+Math.floor(Math.random()*4),f:i%3===0})},
+  upd:function(E){var t=E.t,c=subC();if(t>=.3&&!E.f0){E.f0=1;flash(.3,'255,226,138')}
+   if(t<3.6&&Math.random()<.5)sparks.push({x:c.x+(Math.random()-.5)*60,y:c.y-30+Math.random()*50,vx:(Math.random()-.5)*10,vy:-8-Math.random()*10,life:.8,c:Math.random()<.5?'#ffd23f':'#fff'})},
+  coins:function(E,fr){var t=E.t;E.cn.forEach(function(f){if(f.f!==fr||t<f.d)return;var y=-12+(t-f.d)*f.v,x=f.x+Math.sin(t*2+f.ph)*4,w=Math.max(1,Math.round(Math.abs(Math.cos(t*8+f.ph))*f.sz));if(y>H+10)return;rc(x-w/2,y,w,f.sz,'#ffd23f');rc(x-w/2,y,Math.max(1,w>>2),f.sz,'#fff2a8');rc(x-w/2,y+f.sz-1,w,1,'#b88600');if(Math.sin(t*9+f.ph*5)>.97)star4(x,y,2,'#fff',1)})},
+  back:function(E){var t=E.t,a=clamp(t/.6,0,1)*clamp((4.4-t)/.6,0,1),i;
+   for(i=0;i<5;i++){ctx.fillStyle='rgba(255,226,138,'+((.05+.03*Math.sin(t*3+i))*a).toFixed(3)+')';ctx.beginPath();var bx=i*W/4-10;ctx.moveTo(bx,-4);ctx.lineTo(bx+14,-4);ctx.lineTo(bx+54,H);ctx.lineTo(bx+10,H);ctx.closePath();ctx.fill()}
+   EVF.goldrain.coins(E,false)},
+  front:function(E){var t=E.t,c=subC(),a=clamp(t/.6,0,1)*clamp((4.4-t)/.6,0,1);EVF.goldrain.coins(E,true);ctx.fillStyle='rgba(255,210,63,'+(.1*a).toFixed(3)+')';ctx.fillRect(0,0,W,H);glow(c.x,c.y,34,'255,226,138',.4*a)}},
+
+ redtide:{
+  init:function(E){E.cells=[];for(var i=0;i<9;i++)E.cells.push({x:Math.random()*W,y:Math.random()*H,v:6+Math.random()*10,r:3+Math.floor(Math.random()*3),ph:Math.random()*6.28})},
+  upd:function(E){var t=E.t;if(t>=.2&&!E.f0){E.f0=1;fx.redT=1;shake(1)}if(t>=.6&&!E.f1){E.f1=1;shake(0)}if(t>=3.0&&!E.f2){E.f2=1;fx.redT=0}},
+  front:function(E){var t=E.t,u=t<2.8?EASE((t-.2)/1.4):1-EASE((t-2.8)/.9),top=lerp(H+12,-12,u),x;
+   if(u>0){for(x=0;x<W;x+=2){var y=top+Math.sin(x*.12+T*3)*4+Math.sin(x*.05-T*2)*3;ctx.fillStyle='rgba(190,15,40,.4)';ctx.fillRect(x,Math.round(y),2,Math.max(0,H-y+2));ctx.fillStyle='rgba(120,0,20,.22)';ctx.fillRect(x,Math.round(y+10),2,H);ctx.fillStyle='rgba(255,120,130,.4)';ctx.fillRect(x,Math.round(y),2,1)}
+    E.cells.forEach(function(k){var y=((k.y-T*k.v)%(H+20)+H+20)%(H+20)-10,cx=k.x+Math.sin(T+k.ph)*6;if(y<top+4)return;var yy,hw;for(yy=-k.r;yy<=k.r;yy++){hw=Math.round(Math.sqrt(k.r*k.r-yy*yy));rc(cx-hw,y+yy,hw*2,1,'#c4182e')}rc(cx-1,y-1,3,3,'#8a0a1c');rc(cx-k.r+1,y-k.r+1,2,1,'#ff8a96')})}}},
+
+ /* ===== CRAZY ===== */
+ kraken:{
+  init:function(E){fx.darkT=.45;fx.redT=.5},
+  upd:function(E){var t=E.t,s=E.s;
+   if(t>=1.0&&!E.f0){E.f0=1;shake(1.8)}
+   if(t>=2.4&&!E.f1){E.f1=1;shake(4);flash(.8,'255,60,100');burst(18);D.drag+=60;camT=camAt(s);cs=2.2}
+   if(t>=2.4&&t<4.4){sub.rot=Math.sin(t*26)*.12;sub.dx=Math.sin(t*33)*1.6}
+   if(t>=4.4&&!E.f2){E.f2=1;shake(1);cs=1;sub.rot=0;sub.dx=0}
+   if(t>=5.3&&!E.f3){E.f3=1;shake(0);fx.redT=0;fx.darkT=0}},
+  back:function(E){var t=E.t,rise=EASE((t-.8)/1.4)*(t>4.6?1-EASE((t-4.6)/.7):1),hy=H+36-rise*(H*.46),x,h,i,cx=W/2;
+   if(rise<.02)return;
+   for(x=-52;x<=52;x++){h=Math.round(40*Math.sqrt(1-x*x/2704));rc(cx+x,hy-h,1,h+70,'#5a2478');rc(cx+x,hy-h,1,3,'#8a3fb0')}
+   for(i=0;i<14;i++)rc(cx-40+(i*29)%80,hy-26+(i*13)%28,3,2,'#43185c');
+   [-1,1].forEach(function(d){var ex=cx+d*21,ey=hy-14;glow(ex,ey,22,'255,200,60',.6);for(var yy=-6;yy<=6;yy++){var hw=Math.round(9*Math.sqrt(1-yy*yy/42));rc(ex-hw,ey+yy,hw*2,1,'#ffd23f')}rc(ex-1,ey-6,2,12,'#0a0210');pline(ex-d*10,ey-9,ex+d*8,ey-6,'#2a1040')});
+   rc(cx-6,hy+4,12,6,'#2a1040');rc(cx-3,hy+10,6,4,'#2a1040')},
+  front:function(E){var t=E.t,c=subC(),k,B=[[-14,H+6,18],[W*.22,H+16,22],[W*.78,H+16,22],[W+14,H+6,18],[-16,H*.55,14],[W+16,H*.55,14]];
+   B.forEach(function(b,k){var d=k*.1,u=EASE((t-.4-d)/1.0)*(t>4.4?1-EASE((t-4.4)/.8):1),R=t<1.6?40:lerp(40,22,EASE((t-1.6)/1.0)),a=k/6*6.2832+Math.max(0,t-1.6)*1.4,tx=lerp(b[0],c.x+Math.cos(a)*R,u),ty=lerp(b[1],c.y+Math.sin(a)*R*.7,u);
+    if(u<.01)return;tent2(b[0],b[1],tx,ty,b[2],8+u*4,t*3+k*1.7)})}},
+
+ atlantis:{
+  init:function(E){fx.darkT=.5;E.bl=[];var x=-4;while(x<W+4){var w=8+Math.floor(Math.random()*10);E.bl.push({x:x,w:w,h:20+Math.floor(Math.random()*40),k:Math.random()<.3?1:0,ph:Math.random()*6.28});x+=w+Math.floor(Math.random()*3)}},
+  upd:function(E){var t=E.t;if(t>=2.0&&!E.f0){E.f0=1;flash(.25,'255,226,138')}if(t>=4.4&&!E.f1){E.f1=1;fx.darkT=0;burst(18)}
+   if(Math.random()<.4&&t<5)bubbles.push({x:Math.random()*W,wy:cam+H*.9,r:1,v:10+Math.random()*10,ph:0})},
+  back:function(E){var t=E.t,rise=EASE(t/2.0)*(t>5.0?1-EASE((t-5.0)/.9):1),base=H-6+(1-rise)*80,i,x,y,cx=W/2;
+   if(rise<.02)return;
+   var g=ctx.createLinearGradient(0,base-90,0,base);g.addColorStop(0,'rgba(120,230,240,0)');g.addColorStop(1,'rgba(120,230,240,'+(.35*rise).toFixed(3)+')');ctx.fillStyle=g;ctx.fillRect(0,base-90,W,90);
+   E.bl.forEach(function(b){rc(b.x,base-b.h,b.w,b.h,'#1d5f78');rc(b.x,base-b.h,2,b.h,'#2aa7b8');rc(b.x+b.w-2,base-b.h,2,b.h,'#143f52');
+    if(b.k){for(y=0;y<b.w/2;y++){var hw=Math.round(Math.sqrt((b.w/2)*(b.w/2)-y*y));rc(b.x+b.w/2-hw,base-b.h-y,hw*2,1,'#2aa7b8')}rc(b.x+b.w/2,base-b.h-b.w/2-5,1,5,'#ffd23f')}
+    for(y=base-b.h+4;y<base-4;y+=6)for(x=b.x+2;x<b.x+b.w-3;x+=4)if(Math.sin(t*2+x*.7+y)>-.3)rc(x,y,2,2,(x+y)%3?'#ffe28a':'#6fe3f0')});
+   rc(cx-26,base-6,52,6,'#2aa7b8');rc(cx-22,base-12,44,6,'#1d5f78');
+   for(i=0;i<6;i++){rc(cx-20+i*8,base-48,4,36,'#8fe3ee');rc(cx-20+i*8,base-48,1,36,'#ffffff')}
+   rc(cx-26,base-54,52,6,'#2aa7b8');for(i=0;i<12;i++)rc(cx-24+i*4,base-60+Math.round(Math.abs(i-6)*.8*-1+5),4,2+i%2,'#6fe3f0');
+   for(y=0;y<14;y++){var hw2=Math.round(18*Math.sqrt(1-y*y/196));rc(cx-hw2,base-62-y,hw2*2,1,y<3?'#fff2a8':'#ffd23f')}
+   rc(cx-1,base-86,2,14,'#fff2a8');glow(cx,base-88,26,'255,226,138',.9*rise);
+   ctx.fillStyle='rgba(255,226,138,'+(.08*rise).toFixed(3)+')';ctx.beginPath();ctx.moveTo(cx-3,base-88);ctx.lineTo(cx+3,base-88);ctx.lineTo(cx+30,-4);ctx.lineTo(cx-30,-4);ctx.closePath();ctx.fill()},
+  front:function(E){var t=E.t,c=subC();if(t<4.4)return;var u=EASE((t-4.4)/1.4),a=clamp(1-(t-5.5)/.5,0,1);
+   [0,1].forEach(function(i){var x=lerp(W/2+(i?10:-10),W-18-i*22,u),y=lerp(H-60,16,u);glow(x,y,16,'111,227,240',.6*a);ctx.save();ctx.globalAlpha=a;ctx.translate(Math.round(x-12),Math.round(y-13));ctx.scale(3,3);spr(SPR.shield,0,0,false);ctx.restore()})}},
+
+ glitch:{
+  init:function(E){E.p=addProp({layer:1,draw:function(p){var t=E.t;if(t>E.dur)return;
+   var g=t<.3?0:t<2.4?.25+.75*(t-.3)/2.1:t<3.6?.8+.2*Math.sin(t*20):clamp((4.0-t)/.4,0,1),i,n,y,h,sn;if(g<.02)return;
+   sn=snap();n=3+Math.round(g*10);
+   for(i=0;i<n;i++){y=Math.random()*H;h=2+Math.random()*10;var dx=(Math.random()-.5)*34*g;ctx.drawImage(sn,0,y,W,h,dx,y,W,h)}
+   var cols=['#ff0050','#00ffd0','#3d5bff'];
+   for(i=0;i<n;i++){ctx.globalAlpha=.3*g;ctx.fillStyle=cols[i%3];ctx.fillRect(0,Math.round(Math.random()*H),W,1+Math.floor(Math.random()*3))}
+   ctx.globalAlpha=.16*g;ctx.fillStyle='#000';for(y=0;y<H;y+=3)ctx.fillRect(0,y,W,1);
+   for(i=0;i<Math.round(g*6);i++){ctx.globalAlpha=.5*g;ctx.fillStyle=['#3dffa8','#ff0050','#ffffff','#ffd23f'][i%4];ctx.fillRect(Math.round(Math.random()*W),Math.round(Math.random()*H),6+Math.round(Math.random()*16),2+Math.round(Math.random()*6))}
+   ctx.globalAlpha=1;
+   for(i=0;i<Math.round(g*3);i++)txt(['0x7F','NaN','ERR','1/0','null','???'][Math.floor(Math.random()*6)],Math.random()*W,Math.random()*H,12,'#3dffa8',.8);
+   if(Math.random()<.03*g){ctx.globalCompositeOperation='difference';ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='source-over'}}})},
+  upd:function(E){var t=E.t;if(t>=2.4&&!E.f1){E.f1=1;flash(.3,'0,255,170')}if(t>=4.0&&!E.f2){E.f2=1;flash(.7,'255,255,255')}},
+  front:function(E){var t=E.t,c=subC(),g=t<.3?0:t<2.4?.25+.75*(t-.3)/2.1:t<3.6?1:clamp((4.0-t)/.4,0,1),d=3+g*5;if(g<.3)return;
+   [[-d,'#ff0050'],[d,'#00ffd0']].forEach(function(q){ctx.save();ctx.translate(Math.round(c.x+q[0]),Math.round(c.y+(Math.random()-.5)*3));ctx.translate(-11,-6);ctx.globalAlpha=.5;spr(SPR.subG,0,0,false,.5);ctx.restore();rc(c.x+q[0]-8,c.y,16,1,q[1],.5)})},
+  end:function(E){var i=props.indexOf(E.p);if(i>=0)props.splice(i,1)}},
+
+ mirror:{
+  init:function(E){E.p=addProp({layer:1,draw:function(p){var t=E.t;if(t>E.dur)return;
+   var ang=t<.4?0:t<1.4?Math.PI*EASE((t-.4)/1.0):t<2.6?Math.PI:t<3.6?Math.PI+Math.PI*EASE((t-2.6)/1.0):0,ys=Math.cos(ang),sn;
+   if(t<.4||t>3.6)return;sn=snap();
+   ctx.fillStyle='#02060e';ctx.fillRect(0,0,W,H);
+   if(Math.abs(ys)>.03){ctx.save();ctx.translate(0,H/2);ctx.scale(1,ys);ctx.translate(0,-H/2);ctx.drawImage(sn,0,0);ctx.restore();ctx.fillStyle='rgba(2,6,14,'+((1-Math.abs(ys))*.55).toFixed(3)+')';ctx.fillRect(0,0,W,H)}
+   else{ctx.fillStyle='#bfe3ff';ctx.fillRect(0,Math.round(H/2),W,1)}
+   if(ys<0){ctx.fillStyle='rgba(180,220,255,.07)';ctx.fillRect(0,0,W,H);var gx=lerp(-60,W+60,((t-1.4)/1.2)%1.4);ctx.fillStyle='rgba(255,255,255,.14)';ctx.beginPath();ctx.moveTo(gx,0);ctx.lineTo(gx+14,0);ctx.lineTo(gx-30+14,H);ctx.lineTo(gx-30,H);ctx.closePath();ctx.fill()}}})},
+  upd:function(E){var t=E.t;if(t>=.4&&!E.f1){E.f1=1;flash(.2,'200,230,255')}if(t>=1.4&&!E.f2){E.f2=1;flash(.25,'200,230,255')}if(t>=3.6&&!E.f3){E.f3=1;flash(.25,'200,230,255')}},
+  end:function(E){var i=props.indexOf(E.p);if(i>=0)props.splice(i,1)}},
+
+ neptune:{
+  init:function(E){fx.darkT=.8},
+  upd:function(E){var t=E.t;
+   if(t>=1.6&&!E.f0){E.f0=1;shake(1.2)}
+   if(t>=3.0&&!E.f1){E.f1=1;shake(3);flash(.7,'120,230,255')}
+   if(t>=3.6&&!E.f2){E.f2=1;shake(1)}
+   if(t>=4.4&&!E.f3){E.f3=1;shake(0);fx.darkT=0}},
+  front:function(E){var t=E.t,c=subC(),i,ey=c.y-48,al=EASE((t-.4)/.7)*(t>4.6?clamp(1-(t-4.6)/.8,0,1):1),open=EASE((t-.8)/.6),ty=lerp(H+60,c.y+22,EASE((t-1.2)/1.0)),tx=c.x,tc=t>4.4?(t-4.4)*(t-4.4)*140:0;
+   if(al>.02){
+    for(i=0;i<5;i++)rc(c.x-20+i*10,ey-24-(i%2?0:6),4,10+(i%2?0:6),'#b8902a',.5*al);
+    [-1,1].forEach(function(d){var ex=c.x+d*24;glow(ex,ey,40,'200,250,255',.45*al*open);ctx.globalAlpha=al;for(var yy=-4;yy<=4;yy++){var hw=Math.round(14*Math.sqrt(1-yy*yy/18))*Math.max(.1,open);rc(ex-hw,ey+yy,hw*2,1,'#e8fdff')}rc(ex-2,ey-3,5,7,'#44e0ff');rc(ex-1,ey-2,3,5,'#021018');pline(ex-d*16,ey-9,ex+d*4,ey-4,'#06111c',al);pline(ex-d*16,ey-8,ex+d*4,ey-3,'#06111c',al);ctx.globalAlpha=1})}
+   if(t>1.2){var y0=ty+tc;rc(tx-1,y0,3,H-y0+10,'#d9a82a');rc(tx-1,y0,1,H-y0+10,'#fff2a8');
+    rc(tx-13,y0-4,3,18,'#d9a82a');rc(tx+11,y0-4,3,18,'#d9a82a');rc(tx-13,y0+12,27,3,'#d9a82a');rc(tx-1,y0-12,3,10,'#ffd23f');rc(tx-14,y0-8,1,4,'#ffd23f');rc(tx+13,y0-8,1,4,'#ffd23f');
+    glow(tx,y0-4,26,'68,224,255',.6*(.8+.2*Math.sin(t*12)));
+    if(t>2.2){bolt(tx-12,y0-4,tx-1,y0-12,'#44e0ff','#ffffff',6);bolt(tx+12,y0-4,tx+1,y0-12,'#44e0ff','#ffffff',6);if(Math.random()<.5)bolt(tx,y0-12,c.x+(Math.random()-.5)*10,c.y+6,'#44e0ff','#ffffff',10)}
+    for(i=0;i<3;i++){var q=((t*.9+i/3)%1);ring(tx,y0-4,q*40,'#44e0ff',(1-q)*.5*al)}}
+   if(t>=3.0&&t<4.2){var b=clamp(1-(t-3.0)/1.2,0,1);[-1,1].forEach(function(d){var ex=c.x+d*24;ctx.fillStyle='rgba(120,235,255,'+(.5*b).toFixed(3)+')';ctx.beginPath();ctx.moveTo(ex-2,ey);ctx.lineTo(ex+2,ey);ctx.lineTo(c.x+2,c.y);ctx.lineTo(c.x-2,c.y);ctx.closePath();ctx.fill();pline(ex,ey,c.x,c.y,'#ffffff',b)});glow(c.x,c.y,26,'120,235,255',.8*b)}}},
+
+ ghost:{
+  init:function(E){E.tr=[]},
+  pos:function(t){var c=subC();return t<1.3?{x:lerp(c.x+90,c.x+38,EASE(t/1.3)),y:lerp(-30,c.y-4,EASE(t/1.3))}:t<3.0?{x:c.x+38+Math.sin(t*2)*3,y:c.y-4+Math.sin(t*3)*3}:{x:c.x+38+(t-3.0)*(t-3.0)*30,y:c.y-4+(t-3.0)*(t-3.0)*220}},
+  upd:function(E){var t=E.t,g=EVF.ghost.pos(t);if(!E.lt||t-E.lt>.05){E.lt=t;E.tr.push({x:g.x,y:g.y});if(E.tr.length>14)E.tr.shift()}
+   if(t>=1.3&&!E.f1){E.f1=1;flash(.2,'200,245,255')}if(t>=3.3&&!E.f2){E.f2=1;burst(10)}},
+  front:function(E){var t=E.t,g=EVF.ghost.pos(t),al=(.5+.15*Math.sin(t*14))*(t>3.6?clamp(1-(t-3.6)/.5,0,1):1),i;
+   E.tr.forEach(function(p,k){var a=k/E.tr.length*.28*(t>3.6?clamp(1-(t-3.6)/.5,0,1):1);ctx.save();ctx.translate(Math.round(p.x),Math.round(p.y));ctx.translate(-11,-6);spr(SPR.subG,0,0,false,a);ctx.restore()});
+   glow(g.x,g.y,30,'159,232,255',.4*al);
+   ctx.save();ctx.translate(Math.round(g.x),Math.round(g.y));ctx.translate(-11,-6);spr(SPR.subG,0,0,false,al);ctx.restore();
+   for(i=0;i<3;i++)rc(g.x-11,g.y-6+Math.random()*12,23,1,'#ffffff',.35*al);
+   var la=clamp(Math.min(t-1.2,3.5-t)*4,0,1);if(la>0){txt('BEST',g.x,g.y-18,18,'#e8fbff',la);rc(g.x-6,g.y-32,12,2,'#ffd23f',la);for(i=0;i<3;i++)rc(g.x-6+i*5,g.y-35,2,3,'#ffd23f',la)}}},
+
+ star:{
+  upd:function(E){var t=E.t;if(t>=1.5&&!E.f1){E.f1=1;shake(1.4);flash(.55,'255,242,168');burst(12)}if(t>=1.8&&!E.f2){E.f2=1;shake(0)}},
+  front:function(E){var t=E.t,c=subC(),i;
+   if(t<1.5){var u=t/1.5,x=lerp(W+40,c.x,u),y=lerp(-30,c.y-34,u*u*.5+u*.5);
+    for(i=0;i<22;i++){var q=i/22,s=Math.max(1,Math.round(4-q*3));rc(x+(W+40-x)*q*.3+Math.sin(i),y+(-30-y)*q*.3,s,s,i<6?'#ffffff':'#ffd23f',(1-q)*.8)}
+    glow(x,y,20,'255,242,168',.8);rc(x-2,y-2,5,5,'#fff')}
+   else{var u2=EASE((t-1.5)/.6),al=u2*(t>3.7?clamp(1-(t-3.7)/.4,0,1):1),sy=c.y-34,R=10+Math.sin(t*6);
+    glow(c.x,sy,34,'255,242,168',.6*al*(.8+.2*Math.sin(t*8)));
+    ctx.save();ctx.globalAlpha=al;ctx.translate(Math.round(c.x),Math.round(sy));ctx.rotate(T*.8);ctx.beginPath();for(i=0;i<10;i++){var a=i/10*6.2832-1.57,rr=i%2?R*.45:R;ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}ctx.closePath();ctx.fillStyle='#ffe28a';ctx.fill();ctx.fillStyle='#fff7c2';ctx.fillRect(-2,-2,4,4);ctx.restore();
+    for(i=0;i<3;i++){var an=t*1.6+i*2.094,ix=c.x+Math.cos(an)*32,iy=sy+16+Math.sin(an)*9;glow(ix,iy,12,'255,242,168',.35*al);
+     if(i===0){ctx.save();ctx.globalAlpha=al;ctx.translate(Math.round(ix-8),Math.round(iy-9));ctx.scale(2,2);spr(SPR.shield,0,0,false);ctx.restore()}
+     else if(i===1){rc(ix-6,iy-6,12,12,'#ffd23f',al);rc(ix-6,iy-6,12,2,'#fff2a8',al);txt('+100',ix,iy,14,'#5a3a00',al)}
+     else{rc(ix-4,iy-8,8,8,'#fff2a8',al);rc(ix-3,iy,6,4,'#9aa3b2',al);rc(ix-2,iy+4,4,1,'#6b7280',al)}}}}}
+});
+function tent2(bx,by,tx,ty,th,amp,ph){var N=28,i,u,s,x,y,w;for(i=0;i<=N;i++){u=i/N;s=Math.sin(u*Math.PI);x=bx+(tx-bx)*u+Math.sin(u*5+ph)*amp*s;y=by+(ty-by)*u+Math.cos(u*4+ph)*amp*.5*s;w=Math.round(th+(3-th)*u*u);ctx.fillStyle='#4a1a64';ctx.fillRect(Math.round(x-w/2),Math.round(y-w/2),w,w);ctx.fillStyle='#8a3fb0';ctx.fillRect(Math.round(x-w/2),Math.round(y-w/2),Math.max(1,w>>2),w);if(i%2===0&&w>6){ctx.fillStyle='#ffb3d9';ctx.fillRect(Math.round(x+w*.15),Math.round(y),2,2)}}}
+
+/* ----- blackjack intro (a real game event, see showBJ in src.html) ----- */
+var BJ_CARDS=[[1,0],[13,1],[12,2],[11,3],[10,0]];
+var SUITPX=[['..#..','.###.','#####','#####','..#..','.###.'],['.#.#.','#####','#####','.###.','..#..'],['..#..','.###.','#####','.###.','..#..'],['..#..','.###.','#.#.#','#####','..#..','.###.']];
+function drawSuit(x,y,su,col){var m=SUITPX[su],i,j;ctx.fillStyle=col;for(i=0;i<m.length;i++)for(j=0;j<5;j++)if(m[i][j]==='#')ctx.fillRect(Math.round(x+j),Math.round(y+i),1,1)}
+EVF.blackjack={
+ upd:function(E){var t=E.t;if(t>=.9&&!E.f1){E.f1=1;flash(.2,'111,227,154')}},
+ front:function(E){var t=E.t,c=subC(),i,a,u,fl,sx,cx,cy,rk,red,al=t>2.0?clamp(1-(t-2.0)/.5,0,1):1;
+  glow(c.x,c.y-38,40,'111,227,154',.35*al*EASE(t/.5));
+  for(i=0;i<5;i++){u=EASE((t-.2-i*.1)/.6);fl=EASE((t-.7-i*.08)/.35);
+   a=(i-2)*.3*u;cx=c.x+Math.sin(a)*34;cy=lerp(c.y-4,c.y-36,u)+(1-Math.cos(a))*18+Math.sin(t*3+i)*1.2;
+   ctx.save();ctx.globalAlpha=al*clamp(u*3,0,1);ctx.translate(Math.round(cx),Math.round(cy));ctx.rotate(a);sx=Math.cos(fl*Math.PI);ctx.scale(Math.max(.08,Math.abs(sx)),1);
+   ctx.fillStyle='#0b2a44';ctx.fillRect(-12,-17,24,34);
+   if(sx>0){ctx.fillStyle='#2a5f9a';ctx.fillRect(-10,-15,20,30);ctx.fillStyle='#1f4a7a';for(var k=-14;k<14;k+=4)ctx.fillRect(-10,k,20,2)}
+   else{rk=BJ_CARDS[i];red=rk[1]===1||rk[1]===2;ctx.fillStyle='#f6f6f0';ctx.fillRect(-10,-15,20,30);drawSuit(-2,-1,rk[1],red?'#d8324a':'#1a1a22');txt(RK[rk[0]],-5,-9,13,red?'#d8324a':'#1a1a22')}
+   ctx.restore()}
+  if(t>1.1&&t<2.3&&Math.random()<.4)sparks.push({x:c.x+(Math.random()-.5)*60,y:c.y-40,vx:(Math.random()-.5)*20,vy:8+Math.random()*12,life:.8,c:Math.random()<.5?'#6fe39a':'#ffffff'})}};
+
+function fxEnd(E){shake(0);fx.flick=0;sub.rot=0;sub.dx=0;sub.dy=0;sub.sc=1;cs=1;var f=EVF[E.k];f&&f.end&&f.end(E)}
+function clearStageFx(){fx.darkT=0;fx.aurT=0;fx.redT=0;leaveProps()}
+function resetFx(){fx.dark=fx.darkT=fx.red=fx.redT=fx.shake=fx.flick=fx.flash=fx.aur=fx.aurT=0;sub.rot=sub.dx=sub.dy=0;sub.sc=1;cs=1;props.length=0;E=null}
+
+function camAt(s,arr){return camFor((arr&&s.arr?s.arr:s.lvl)-1)+D.drag}
+
+function draw(dt){
+ var surf,i,k;
+ ctx.fillStyle=wc(cam+H*.5);ctx.fillRect(0,0,W,H);
+ ctx.save();
+ if(fx.shake>.05)ctx.translate(Math.round((Math.random()-.5)*fx.shake*2),Math.round((Math.random()-.5)*fx.shake*2));
+ surf=Math.round(-cam+SY);
+ if(surf>0){for(i=0;i<10;i++){var y0=Math.floor(i*surf/10),y1=Math.floor((i+1)*surf/10),u=i/9;ctx.fillStyle='rgb('+Math.round(lerp(127,214,u))+','+Math.round(lerp(184,238,u))+','+Math.round(lerp(214,249,u))+')';ctx.fillRect(0,y0,W,y1-y0+1)}
+  var sx=W*.85,sy=surf-42;ctx.fillStyle='rgba(255,217,102,.2)';ctx.fillRect(sx-17,sy-12,34,24);ctx.fillRect(sx-12,sy-17,24,34);
+  for(var dy=-9;dy<=9;dy++){var hw=Math.round(Math.sqrt(81-dy*dy));ctx.fillStyle='#ffd966';ctx.fillRect(sx-hw,sy+dy,hw*2,1)}
+  for(i=0;i<8;i++){var an=T*.25+i*Math.PI/4;ctx.fillStyle='#fff0a8';for(k=16;k<=22;k+=6)ctx.fillRect(Math.round(sx+Math.cos(an)*k),Math.round(sy+Math.sin(an)*k),2,2)}
+  clouds.forEach(function(c){c.x+=c.sp*dt;if(c.x>W+30)c.x=-40;var cy=Math.round(c.wy-cam+SY),cx=Math.round(c.x),s=c.sc;ctx.fillStyle='#f6fcff';ctx.fillRect(cx+6*s,cy,10*s,3*s);ctx.fillRect(cx+2*s,cy+3*s,18*s,3*s);ctx.fillStyle='#dff1fa';ctx.fillRect(cx,cy+6*s,22*s,3*s)})
+ }
+ var k0=Math.max(0,Math.floor((cam-SY)/6)),k1=Math.floor((cam-SY+H)/6)+1;
+ for(k=k0;k<=k1;k++){var ys=Math.round(k*6-cam+SY);ctx.fillStyle=wc(k*6+3);ctx.fillRect(-4,ys,W+8,7)}
+ if(surf>-6&&surf<H){ctx.fillStyle='rgba(255,255,255,.18)';ctx.fillRect(0,surf,W,5);for(var x=0;x<W;x+=3){var d=Math.round(Math.sin(x*.18+T*2.2)*1.2);ctx.fillStyle='#e8f8ff';ctx.fillRect(x,surf+d,3,1);ctx.fillStyle='#a8d8ee';ctx.fillRect(x,surf+d+1,3,1)}}
+ SHAFT.forEach(function(s,j){var bx=s[0]*W+Math.sin(T*.4+j)*4,sw=s[1],pul=.65+.35*Math.sin(T*.7+j*1.7);for(var y=Math.max(0,surf);y<H;y+=2){var wy=y+cam-SY;if(wy>230)break;var a=clamp(1-wy/230,0,1)*.13*pul;if(a<.01)continue;ctx.fillStyle='rgba(216,243,255,'+a.toFixed(3)+')';ctx.fillRect(Math.round(bx+wy*.33),y,sw,2)}});
+ snow.forEach(function(p){var y=((p.y-cam*p.k+T*p.v)%(H+20)+(H+20))%(H+20)-10;if(y<surf+3)return;var x=Math.round(p.x+Math.sin(T*.6+p.ph)*3);ctx.fillStyle='rgba(216,243,255,'+(.22+.28*p.k).toFixed(2)+')';ctx.fillRect(x,Math.round(y),1,1)});
+ var glows=[];
+ fish.forEach(function(f){f.x+=f.v*dt;if(f.x>W+20)f.x=-20;if(f.x<-20)f.x=W+20;var y=f.wy-cam+SY+Math.sin(T*f.b+f.ph)*(f.t==='jelly'?5:2);if(y<surf+4||y>H+16||y<-20)return;
+  if(f.t==='jelly'){var fr=Math.floor(T*3+f.ph)%2;ctx.globalAlpha=.85;ctx.fillStyle='#c9a7ff';ctx.fillRect(Math.round(f.x+2),Math.round(y),6,2);ctx.fillRect(Math.round(f.x+1),Math.round(y+2),8,2);ctx.fillStyle='#a98be8';for(var q=0;q<4;q++)ctx.fillRect(Math.round(f.x+2+q*2),Math.round(y+4),1,3+((fr+q)%2)*2);ctx.globalAlpha=1;glows.push([f.x+5,y+2,8,'201,167,255',.28])}
+  else{spr(SPR[f.t],f.x,y,f.v<0);if(f.t==='angler'){glows.push([f.x+(f.v<0?6:5),y+1,13,'255,210,63',.65])}}});
+ var sp=Math.min(1,Math.abs(vel)/40);
+ if(sp>.2&&!RM){ctx.fillStyle='rgba(216,243,255,'+(.3*sp).toFixed(2)+')';streak.forEach(function(s){var y=((s.y-cam*s.k)%(H+40)+(H+40))%(H+40)-20;ctx.fillRect(Math.round(s.x),Math.round(y),1,Math.round(s.l*sp*1.6))})}
+ drawProps(0,dt);
+ if(E&&EVF[E.k].back)EVF[E.k].back(E);
+ var vg=clamp((cam-30)/260,0,.88);
+ if(vg>.01){var g=ctx.createRadialGradient(SX+11,SY+so+6,18,SX+11,SY+so+6,Math.max(W,H)*.85);g.addColorStop(0,'rgba(2,8,20,0)');g.addColorStop(1,'rgba(2,8,20,'+vg.toFixed(3)+')');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+ glows.forEach(function(q){var g2=ctx.createRadialGradient(q[0],q[1],0,q[0],q[1],q[2]);g2.addColorStop(0,'rgba('+q[3]+','+q[4]+')');g2.addColorStop(1,'rgba('+q[3]+',0)');ctx.fillStyle=g2;ctx.fillRect(q[0]-q[2],q[1]-q[2],q[2]*2,q[2]*2)});
+ var la=clamp((cam-14)/150,0,1);if(fx.flick>0)la*=Math.random()<.5?.12:1;
+ var sc=subC();
+ if(la>.02){var lx=sc.x+11,ly=sc.y+2+Math.sin(T*1.6)*1.2;ctx.fillStyle='rgba(255,238,170,'+(.13*la).toFixed(3)+')';ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(lx-48,H);ctx.lineTo(lx+58,H);ctx.closePath();ctx.fill();ctx.fillStyle='rgba(255,246,200,'+(.14*la).toFixed(3)+')';ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(lx-18,H);ctx.lineTo(lx+26,H);ctx.closePath();ctx.fill();
+  var gl=ctx.createRadialGradient(lx,ly,0,lx,ly,30);gl.addColorStop(0,'rgba(255,240,170,'+(.55*la).toFixed(3)+')');gl.addColorStop(1,'rgba(255,240,170,0)');ctx.fillStyle=gl;ctx.fillRect(lx-30,ly-30,60,60)}
+ var by=sc.y-6+Math.sin(T*1.6)*1.2,tilt=clamp(vel/60,-1,1);
+ ctx.save();ctx.translate(Math.round(sc.x),Math.round(by+6));ctx.rotate(tilt*.08+sub.rot);if(sub.sc!==1)ctx.scale(sub.sc,sub.sc);ctx.translate(-11,-6);spr(SPR.sub,0,0,false);
+ var pf=Math.floor(T*14)%2;ctx.fillStyle='#8a5a2b';ctx.fillRect(0,pf?4:5,2,pf?5:3);ctx.restore();
+ if(E&&EVF[E.k].front)EVF[E.k].front(E);
+ var rate=3+Math.abs(vel)*.08;if(!RM&&Math.random()<rate*dt&&cam>-5)bubbles.push({x:sc.x-10+Math.random()*3,wy:cam+sc.y-SY-3,r:Math.random()<.35?2:1,v:14+Math.random()*16,ph:Math.random()*6.28});
+ for(i=bubbles.length-1;i>=0;i--){var b=bubbles[i];b.wy-=b.v*dt;var sy2=b.wy-cam+SY;if(b.wy<0||sy2<-4){bubbles.splice(i,1);continue}ctx.fillStyle='rgba(216,243,255,.85)';ctx.fillRect(Math.round(b.x+Math.sin(T*3+b.ph)*1.5),Math.round(sy2),b.r,b.r)}
+ if(bubbles.length>110)bubbles.splice(0,bubbles.length-110);
+ for(i=sparks.length-1;i>=0;i--){var s=sparks[i];s.life-=dt;if(s.life<=0){sparks.splice(i,1);continue}s.x+=s.vx*dt;s.y+=s.vy*dt;s.vy+=22*dt;ctx.fillStyle=s.c;ctx.globalAlpha=clamp(s.life*1.6,0,1);ctx.fillRect(Math.round(s.x),Math.round(s.y),2,2);ctx.globalAlpha=1}
+ ctx.restore();
+ /* full-screen overlays (not shaken) */
+ if(fx.aur>.02){for(i=0;i<4;i++){var ay=H*(.05+i*.13)+Math.sin(T*.5+i*1.3)*9,hue=Math.round((T*28+i*70)%360),ag=ctx.createLinearGradient(0,ay,0,ay+34);ag.addColorStop(0,'hsla('+hue+',90%,68%,0)');ag.addColorStop(.5,'hsla('+hue+',90%,68%,'+(.17*fx.aur).toFixed(3)+')');ag.addColorStop(1,'hsla('+hue+',90%,68%,0)');ctx.fillStyle=ag;ctx.fillRect(0,Math.round(ay),W,34)}}
+ if(fx.dark>.01){var g3=ctx.createRadialGradient(sc.x+4,sc.y,12,sc.x+4,sc.y,Math.max(W,H)*.5);g3.addColorStop(0,'rgba(1,4,12,0)');g3.addColorStop(.3,'rgba(1,4,12,'+(fx.dark*.72).toFixed(3)+')');g3.addColorStop(1,'rgba(1,4,12,'+fx.dark.toFixed(3)+')');ctx.fillStyle=g3;ctx.fillRect(0,0,W,H);
+  glows.forEach(function(q){glow(q[0],q[1],q[2]*1.2,q[3],Math.min(.9,q[4]*1.7*fx.dark))});
+  if(fx.dark>.4){var pr2=((T*14)%46)+10;ring(sc.x+4,sc.y,pr2,'#6fe3f0',.35*(1-pr2/56)*fx.dark)}}
+ drawProps(1,dt);
+ if(fx.red>.02){var rg=ctx.createRadialGradient(W/2,H*.4,20,W/2,H*.4,Math.max(W,H)*.75);rg.addColorStop(0,'rgba(180,10,50,0)');rg.addColorStop(1,'rgba(180,10,50,'+(fx.red*.5*(.75+.25*Math.sin(T*9))).toFixed(3)+')');ctx.fillStyle=rg;ctx.fillRect(0,0,W,H)}
+ if(fx.flash>.02){ctx.fillStyle='rgba('+fx.flashC+','+(fx.flash*.55).toFixed(3)+')';ctx.fillRect(0,0,W,H);fx.flash*=Math.exp(-dt*5)}
+}
+function burst(n){var c=subC(),cols=['#ffd23f','#6fe3f0','#ff8fb1','#ffffff'];for(var i=0;i<n;i++){var a=Math.random()*6.283,sp=20+Math.random()*50;sparks.push({x:c.x,y:c.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-18,life:.7+Math.random()*.6,c:cols[i%4]})}for(i=0;i<14;i++)bubbles.push({x:c.x-11+Math.random()*22,wy:cam+c.y-SY-6+Math.random()*8,r:Math.random()<.5?2:1,v:20+Math.random()*30,ph:Math.random()*6.28})}
+
+/* ---------- game ---------- */
+function tick(dt){T+=dt;
+ var prev=cam,d=camT-cam;cam+=d*(1-Math.exp(-dt*2.2*cs))+Math.sign(d)*Math.min(Math.abs(d),dt*7*cs);vel=(cam-prev)/Math.max(dt,.001);so+=(soT-so)*(1-Math.exp(-dt*2.2));
+ var kk=1-Math.exp(-dt*2.6);fx.dark+=(fx.darkT-fx.dark)*kk;fx.red+=(fx.redT-fx.red)*kk;fx.aur+=(fx.aurT-fx.aur)*kk;
+ if(E){E.t+=dt;var f=EVF[E.k];if(f.upd)f.upd(E,dt);if(E.t>=E.dur){var dn=E.done,ee=E;E=null;fxEnd(ee);if(dn)dn()}}
+ draw(dt);hudUpd();
+ if(D&&D.arriving&&Math.abs(camT-cam)<.8&&Math.abs(vel)<4){D.arriving=false;D.cb&&D.cb()}}
+function frame(ts){if(!last)last=ts;var dt=Math.min(.05,(ts-last)/1000)*SLOW;last=ts;tick(dt);raf=requestAnimationFrame(frame)}
+raf=requestAnimationFrame(frame);
+
+function hudUpd(){if(!D)return;$('dl').textContent=Math.max(0,Math.round(cam))+' m';$('mk').style.top=(clamp(cam/340,0,1)*100)+'%'}
+function pips(cur,n){var h='';for(var i=0;i<n;i++)h+='<i class="'+(i<cur?'d':i===cur?'c':'')+'"></i>';$('pips').innerHTML=h}
+function shieldUpd(){var h='';for(var i=0;i<(D?D.shield:0);i++)h+=sprSVG(SPR.shield,3);$('hSh').innerHTML=h}
+
+function showHome(){var n=dayKey(),done=save.done[n],seen=Object.keys(save.ev||{}).length;
+ $('sStats').innerHTML=save.dives?'streak <b>'+save.streak+'</b> &nbsp;·&nbsp; best <b>'+save.best+'</b>'+(seen?' &nbsp;·&nbsp; creatures <b>'+seen+'</b>/14':''):'7 levels &nbsp;·&nbsp; no timer';
+ $('bGo').textContent=done?'Free dive':'Dive in';$('bGo').dataset.mode=done?'free':'daily';
+ $('bFree').style.display=done?'none':'';$('bBook').textContent='mistake book'+(save.mistakes.length?' ('+save.mistakes.length+')':'')}
+function on(id,fn){$(id).addEventListener('click',fn)}
+function cs0(){return D.stages[D.si]}
+function cp(){return D.stages[D.si].probs[D.pi]}
+
+function startDive(kind){
+ var st=buildStages(kind);if(!st.length)return;
+ st.forEach(function(s){s.probs.forEach(function(p){save.seen[p.id]=(save.seen[p.id]||0)+1})});persist();
+ resetFx();
+ D={kind:kind,stages:st,si:0,pi:0,score:0,shield:0,drag:0,res:[],evs:[],arriving:true,cb:null};
+ $('start').classList.add('off');$('end').classList.remove('on');$('book').classList.remove('on');$('hud').classList.add('on');$('hScore').textContent='0';shieldUpd();
+ goStage(0)}
+function goStage(i){D.si=i;D.pi=0;soT=0;pips(i,D.stages.length);camT=camAt(D.stages[i],true);D.arriving=true;D.cb=beginStage}
+function beginStage(){var s=cs0();
+ if(s.ev==='double'&&D.score<50)s.ev=null;
+ if(s.ev){D.evs.push(s.ev);save.ev[s.ev]=(save.ev[s.ev]||0)+1;persist();playEvent(s,function(){if(s.ev==='double')showBet();else if(s.ev==='blackjack')showBJ();else showCard()})}
+ else showCard()}
+function banner(k){var i=EVI[k],e=$('evt');e.style.setProperty('--c',i.c);$('evT').textContent=i.t;$('evS').textContent=i.s;e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}
+function playEvent(s,done){var k=s.ev;banner(k);E={k:k,t:0,dur:EVI[k].dur,done:done,s:s};var f=EVF[k];if(f&&f.init)f.init(E)}
+function showLvl(){var el=$('lvl');el.textContent='LEVEL '+cs0().lvl+' · '+Math.round(camAt(cs0()))+' M';el.classList.remove('on');void el.offsetWidth;el.classList.add('on')}
+
+function setCardHead(){var s=cs0(),p=cp(),tag=$('etag'),card=$('card');
+ if(s.ev){var i=EVI[s.ev];tag.hidden=false;tag.textContent=i.t.replace('!','')+(s.probs.length>1?'  '+(D.pi+1)+'/'+s.probs.length:'')+(s.bet?'  ·  bet '+s.bet:'')+(s.tagx?'  ·  '+s.tagx:'');card.style.setProperty('--c',i.c);card.className='card up ev'}
+ else{tag.hidden=true;card.className='card up'}
+ $('cchip').textContent=p.topic}
+function showCard(){var s=cs0(),p=cp();S={hints:0,wrong:0,done:false,armed:false};$('bj').hidden=true;
+ setCardHead();$('ctext').textContent=p.text;$('chints').innerHTML='';
+ var inp=$('cin');inp.value='';inp.disabled=false;$('cmsg').textContent='';$('cmsg').className='msg';$('csol').hidden=true;$('cnext').hidden=true;$('betrow').hidden=true;
+ $('crow').hidden=false;$('cbtns').hidden=false;$('cgive').textContent="I don't know";hintBtn();
+ if(!s.ev&&D.pi===0)showLvl();if(!TOUCH)setTimeout(function(){inp.focus()},650)}
+/* ---------- blackjack ---------- */
+var BJ=null,RK=['','A','2','3','4','5','6','7','8','9','10','J','Q','K'],SU=['\u2660','\u2665','\u2666','\u2663'];
+function bjDeck(){var d=[],i,j,t;for(i=0;i<4;i++)for(j=1;j<=13;j++)d.push({r:j,s:i});for(i=d.length-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=d[i];d[i]=d[j];d[j]=t}return d}
+function bjVal(h){var t=0,a=0;h.forEach(function(c){if(c.r===1){a++;t+=11}else t+=c.r>10?10:c.r});while(t>21&&a>0){t-=10;a--}return t}
+function bjHand(el,h,hideSecond){var n=+el.dataset.n||0;el.innerHTML='';
+ h.forEach(function(c,i){var d=document.createElement('div'),hid=hideSecond&&i===1;d.className='pc'+(hid?' back':(c.s===1||c.s===2?' red':''))+(i>=n?' new':'');d.style.animationDelay=((i-n)*.12)+'s';if(!hid)d.innerHTML='<b>'+RK[c.r]+'</b><i>'+SU[c.s]+'</i>';el.appendChild(d)});
+ el.dataset.n=h.length}
+function bjRender(){var hide=BJ.live;bjHand($('bjD'),BJ.d,hide);bjHand($('bjP'),BJ.p,false);
+ $('bjDL').innerHTML='Dealer<b>'+(hide?bjVal([BJ.d[0]]):bjVal(BJ.d))+'</b>';$('bjPL').innerHTML='You<b>'+bjVal(BJ.p)+'</b>'}
+function showBJ(){var b=BJ={deck:bjDeck(),p:[],d:[],live:true},i=EVI.blackjack,card=$('card');S=null;
+ b.p.push(b.deck.pop(),b.deck.pop());b.d.push(b.deck.pop(),b.deck.pop());$('bjD').dataset.n=0;$('bjP').dataset.n=0;
+ cs0().tagx='';card.style.setProperty('--c',i.c);card.className='card up ev';$('etag').hidden=false;$('etag').textContent='BLACKJACK';$('cchip').textContent='beat the dealer';
+ $('ctext').textContent='Win the hand and you get an easy question. Lose it and you get a hard one, worth more points.';
+ $('chints').innerHTML='';$('csol').hidden=true;$('cnext').hidden=true;$('crow').hidden=true;$('cbtns').hidden=true;$('betrow').hidden=true;$('cmsg').textContent='';
+ $('bjMsg').textContent='';$('bjMsg').className='msg';$('bj').hidden=false;$('bjBtns').hidden=false;$('bjGo').hidden=true;bjRender();
+ if(bjVal(b.p)===21)setTimeout(function(){if(BJ===b)bjStay()},900)}
+function bjStay(){if(!BJ||!BJ.live)return;while(bjVal(BJ.d)<17)BJ.d.push(BJ.deck.pop());bjEnd()}
+on('bjHit',function(){if(!BJ||!BJ.live)return;BJ.p.push(BJ.deck.pop());bjRender();var v=bjVal(BJ.p);if(v>21)bjEnd();else if(v===21)setTimeout(bjStay,500)});
+on('bjStay',bjStay);
+function bjEnd(){var b=BJ,pv=bjVal(b.p),dv=bjVal(b.d),nat=b.p.length===2&&pv===21,dn=b.d.length===2&&dv===21,res,t,s=cs0(),L=s.lvl,p,hp;
+ b.live=false;
+ if(pv>21){res='lose';t='Bust with '+pv+'.'}
+ else if(nat&&!dn){res='win';t='Blackjack!'}
+ else if(dv>21){res='win';t='Dealer busts with '+dv+'.'}
+ else if(pv>dv){res='win';t=pv+' beats '+dv+'.'}
+ else if(pv<dv){res='lose';t='Dealer has '+dv+' against your '+pv+'.'}
+ else{res='push';t='Push at '+pv+'.'}
+ bjRender();$('bjBtns').hidden=true;
+ if(res==='win'){p=pickFrom(pMain(clamp(L-2,1,7)),Math.random,true,{});s.mult=1.5;s.tagx='won · easy'}
+ else if(res==='lose'){hp=L+2<=7?pMain(L+2):pPool('abyss').filter(function(x){return x.lvl===8});p=pickFrom(hp,Math.random,true,{});s.mult=3;s.tagx='lost · hard'}
+ else{p=pickFrom(pMain(clamp(L,1,7)),Math.random,true,{});s.mult=1.25;s.tagx='push'}
+ s.probs=[p];s.noHints=false;
+ $('bjMsg').textContent=t+' '+(res==='win'?'An easy question, x1.5 points.':res==='lose'?'A hard question, x3 points.':'A normal question, x1.25 points.');
+ $('bjMsg').className='msg '+(res==='win'?'good':res==='lose'?'err':'');
+ $('bjGo').hidden=false}
+on('bjGo',function(){$('bj').hidden=true;showCard()});
+function showBet(){var s=cs0(),amt=Math.min(200,Math.floor(D.score/10)*10);S=null;
+ if(amt<50){s.bet=0;showCard();return}
+ s.betAmt=amt;var card=$('card'),i=EVI.double;card.style.setProperty('--c',i.c);card.className='card up ev';
+ $('etag').hidden=false;$('etag').textContent='DOUBLE OR NOTHING';$('cchip').textContent='your points: '+D.score;
+ $('ctext').textContent='Bet '+amt+' points on the next problem? Solve it with no hints and you win +'+amt+'. Miss it, or use a hint, and you lose '+amt+'.';
+ $('chints').innerHTML='';$('csol').hidden=true;$('cnext').hidden=true;$('crow').hidden=true;$('cbtns').hidden=true;$('cmsg').textContent='';$('cmsg').className='msg';
+ $('bBet').textContent='Bet '+amt;$('betrow').hidden=false}
+on('bBet',function(){var s=cs0();s.bet=s.betAmt;showCard()});
+on('bSafe',function(){var s=cs0();s.bet=0;s.ev=null;showCard()});
+function hintBtn(){var s=cs0(),p=cp(),b=$('chint');if(s.noHints||S.hints>=p.hints.length){b.hidden=true}else{b.hidden=false;b.textContent='hint '+(S.hints+1)+'/'+p.hints.length+(s.free&&S.hints<s.free?' (free)':'')}}
+on('chint',function(){var s=cs0(),p=cp();if(!S||S.done||s.noHints||S.hints>=p.hints.length)return;var li=document.createElement('li');li.textContent='Hint '+(S.hints+1)+': '+p.hints[S.hints];$('chints').appendChild(li);S.hints++;hintBtn()});
+
+function parseAns(raw){var s=String(raw).trim().toLowerCase().replace(/−/g,'-').replace(/\s+/g,'').replace(/,/g,'.');if(!s)return NaN;
+ var m=s.match(/^([-+]?\d+(?:\.\d+)?)(%)?$/);if(m){var v=parseFloat(m[1]);return m[2]?v/100:v}
+ m=s.match(/^([-+]?\d+(?:\.\d+)?)(?:\/|pe|in|over)(\d+(?:\.\d+)?)$/);if(m){var d=parseFloat(m[2]);return d===0?NaN:parseFloat(m[1])/d}
+ return NaN}
+function same(p,v){return p.kind==='int'?Math.abs(v-p.ans)<1e-9:Math.abs(v-p.ans)<=.006*Math.abs(p.ans)+1e-9}
+function msg(t,c){var m=$('cmsg');m.textContent=t;m.className='msg '+(c||'')}
+function check(){if(!S||S.done)return;var p=cp(),v=parseAns($('cin').value);
+ if(isNaN(v)){msg('Enter a number: 1/8, 0.125 or 12.5%','err');return}
+ if(same(p,v)){finish(true)}else{S.wrong++;var c=$('card');c.classList.remove('bad');void c.offsetWidth;c.classList.add('bad');
+  msg(S.wrong>=2?(cs0().noHints?'Still not. Take your time.':'Still not. A hint can help.'):'Not quite. Recount and try again.','err')}}
+on('cok',check);$('cin').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();check()}});
+$('cin').addEventListener('input',function(){if($('cmsg').classList.contains('err'))msg('')});
+on('cgive',function(){if(!S||S.done)return;if(!S.armed){S.armed=true;$('cgive').textContent='Sure? Show solution';setTimeout(function(){if(S&&!S.done){S.armed=false;$('cgive').textContent="I don't know"}},4000);return}finish(false)});
+
+function loseScore(n,what){if(D.shield>0){D.shield--;shieldUpd();return' · shield took the '+what}D.score=Math.max(0,D.score-n);return' · -'+n}
+function finish(ok){var s=cs0(),p=cp(),last=D.pi+1>=s.probs.length;S.done=true;$('cin').disabled=true;$('crow').hidden=true;$('cbtns').hidden=true;
+ var eff=Math.max(0,S.hints-s.free),clean=eff===0&&S.wrong===0,pts=0,tier=null,note='';
+ if(ok){pts=Math.max(20,100+25*(p.lvl-1)-eff*30-S.wrong*15);if(clean)pts+=50;pts=Math.round(pts*s.mult/5)*5;D.score+=pts;
+  tier=clean?(p.lvl>=5?'deep':'rar'):(eff>=2||S.wrong>=3?'comun':'neob');s.okc++}
+ else if(save.mistakes.indexOf(p.id)<0){save.mistakes.push(p.id)}
+ if(ok&&clean&&save.mistakes.indexOf(p.id)>=0){save.mistakes.splice(save.mistakes.indexOf(p.id),1)}
+ if(s.bet){if(ok&&S.hints===0){D.score+=s.bet;note+=' · bet won +'+s.bet}else{note+=loseScore(s.bet,'bet')}}
+ if(!ok&&s.penalty)note+=loseScore(s.penalty,'grab');
+ if(ok&&last&&s.ev==='chest'){D.shield++;shieldUpd();note+=' · shield gained'}
+ if(last&&ok&&BADGE[s.ev]&&s.okc===s.probs.length)tier=BADGE[s.ev];
+ persist();
+ D.res.push({id:p.id,ok:ok,pts:pts,tier:tier,clean:clean,ev:s.ev});
+ $('hScore').textContent=D.score;
+ var c=$('card');c.classList.remove('bad','ok');c.classList.add('up');c.classList.add(ok?'ok':'bad');
+ msg(ok?'Correct! +'+pts+note:"Here's the solution. This one goes to your mistake book."+note,ok?'good':'');
+ $('csol').textContent=(ok?'Why: ':'Solution: ')+p.sol;$('csol').hidden=false;
+ $('cnext').hidden=false;$('cnext').textContent=!last?'Next part':(D.si+1>=D.stages.length?'Back to the light':'Go deeper');setTimeout(function(){$('cnext').focus()},50);
+ var ch=EVF.chest;if(ok&&last&&s.ev==='chest'){props.forEach(function(q){if('open'in q)q.open=true})}
+ if(ok){burst(30);pop('+'+pts);fishBadge(tier)}else{burst(8)}}
+function pop(t){var e=$('pop');e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}
+function fishBadge(t){if(!t)return;var f=TIERS[t],e=$('fishb');e.innerHTML='<div class="ring">'+sprSVG(SPR[f.s],6)+'</div><div class="nm">'+f.n+'</div>';e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}
+on('cnext',function(){if(!S||!S.done)return;var s=cs0();
+ if(D.kind==='demo'){$('card').className='card';S=null;return}
+ if(D.pi+1<s.probs.length){D.pi++;$('card').className='card';S=null;setTimeout(showCard,380);return}
+ $('card').className='card';clearStageFx();if(D.si+1>=D.stages.length){endDive()}else{goStage(D.si+1)}});
+
+function endDive(){
+ var okAll=D.res.every(function(r){return r.ok&&r.clean}),bonus=0;
+ if(okAll&&D.res.length>=7){bonus=300;D.score+=bonus}
+ var lastS=D.stages[D.stages.length-1];camT=camAt(lastS)+40;$('hud').classList.remove('on');
+ var n=dayKey(),first=D.kind==='daily'&&!save.done[n];
+ if(first){var y=dayKey(new Date(Date.now()-864e5));save.streak=save.lastDay===y?save.streak+1:(save.lastDay===n?save.streak:1);save.lastDay=n;save.done[n]=D.score}
+ save.best=Math.max(save.best,D.score);save.dives++;persist();
+ var okc=D.res.filter(function(r){return r.ok}).length;
+ $('eTitle').textContent=D.kind==='daily'?'Dive #'+diveNo()+' complete':'Dive complete';
+ $('eScore').textContent=D.score;
+ $('eSub').textContent=okc+' of '+D.res.length+' solved · '+Math.round(camAt(lastS))+' m deep'+(first?' · streak '+save.streak:'');
+ var h='';D.res.forEach(function(r,i){var t=r.tier;h+='<div style="animation-delay:'+(i*.1)+'s">'+(t?sprSVG(SPR[TIERS[t].s],t==='legend'||t==='leviathan'?3:4):sprSVG(SPR.bubble,4))+'<span>'+(t?TIERS[t].n:'missed')+'</span></div>'});
+ if(bonus)h+='<div>'+sprSVG(SPR.krill,4)+'<span>One in a krill</span></div>';
+ $('eFish').innerHTML=h;
+ $('eNote').textContent=bonus?'Perfect dive: +300 bonus.':save.mistakes.length?save.mistakes.length+' in the mistake book. Redo them whenever you like.':'The mistake book is empty.';
+ var names=D.evs.filter(function(k){return k!=='leviathan'}).map(function(k){return EVI[k].t.replace('!','').toLowerCase()});
+ $('eEv').textContent=names.length?'Met on the way: '+names.join(', ')+'.':'A quiet dive. No creatures this time.';
+ setTimeout(function(){$('end').classList.add('on')},1500)}
+on('eCopy',function(){var t='Quanterra #'+diveNo()+' · '+D.score+' · '+D.res.filter(function(r){return r.ok}).length+'/'+D.res.length;var b=$('eCopy');function ok(){b.textContent='copied'}function bad(){b.textContent=t}
+ try{navigator.clipboard.writeText(t).then(ok,bad)}catch(e){bad()}});
+function home(){D=null;S=null;resetFx();camT=startCam();soT=-startCam()-9;$('end').classList.remove('on');$('book').classList.remove('on');$('hud').classList.remove('on');$('card').className='card';$('eCopy').textContent='copy result';showHome();$('start').classList.remove('off')}
+on('eHome',home);on('eFree',function(){startDive('free')});on('eBook',function(){$('end').classList.remove('on');openBook()});
+on('bGo',function(){startDive($('bGo').dataset.mode||'daily')});on('bFree',function(){startDive('free')});on('bBook',openBook);
+on('bBack',function(){$('book').classList.remove('on');if(!D)$('start').classList.remove('off');else $('end').classList.add('on')});
+on('bRedo',function(){startDive('book')});
+
+function openBook(){var l=$('bList');l.innerHTML='';var ps=save.mistakes.map(byId).filter(Boolean);
+ $('bSub').textContent=ps.length?ps.length+(ps.length===1?' problem':' problems')+' to redo. Try first, then open the solution.':'Nothing missed. The book is empty.';
+ ps.forEach(function(p){var d=document.createElement('div');d.className='item';var t=document.createElement('div');t.className='t';t.textContent=p.text;d.appendChild(t);var b=document.createElement('button');b.className='lnk';b.textContent='show solution';b.addEventListener('click',function(){var s=document.createElement('div');s.className='s';s.textContent=p.sol;d.appendChild(s);b.remove()});d.appendChild(b);l.appendChild(d)});
+ $('bRedo').style.display=ps.length?'':'none';$('start').classList.add('off');$('book').classList.add('on')}
+
+
+/* ---------- animation demo ---------- */
+var demoBuilt=false,demoCur=null;
+function demoRun(k){
+ var info=null;EVT.forEach(function(e){if(e.k===k)info=e});
+ var L=k==='leviathan'?7:info?Math.min(info.max,Math.max(info.min,4)):4;
+ resetFx();$('card').className='card';$('betrow').hidden=true;S=null;$('evt').classList.remove('on');
+ if(k==='twin'&&!save.mistakes.length){var q=BANK.filter(function(x){return x.pool==='main'&&x.lvl<=4})[0];save.mistakes.push(q.id)}
+ var s=makeStage(L,k,Math.random,Math.random,true,{});
+ D={kind:'demo',stages:[s],si:0,pi:0,score:300,shield:0,drag:0,res:[],evs:[],arriving:false,cb:null};
+ $('start').classList.add('off');$('hud').classList.add('on');$('hScore').textContent='300';pips(0,1);shieldUpd();
+ cam=camT=camAt(s,true);vel=0;soT=0;
+ demoCur=k;[].forEach.call(document.querySelectorAll('#demo [data-k]'),function(b){b.classList.toggle('cur',b.dataset.k===k)});
+ setTimeout(function(){if(D&&D.kind==='demo'&&demoCur===k)playEvent(s,function(){if(k==='double')showBet();else if(k==='blackjack')showBJ();else if(SHOWQ)showCard()})},350)}
+function demoBuild(){
+ if(demoBuilt)return;demoBuilt=true;
+ var d=document.createElement('div');d.id='demo';
+ var h='<h3>ANIMATIONS</h3><button data-a="hide" class="hd">hide panel</button><div class="gh">In the game (13)</div>';
+ function btn(k){return '<button data-k="'+k+'" style="--c:'+EVI[k].c+'">'+EVI[k].t.replace('!','')+'</button>'}
+ EVT.map(function(e){return e.k}).concat(['leviathan']).forEach(function(k){h+=btn(k)});
+ for(var g in NEWEV){h+='<div class="gh">New · '+g.toLowerCase()+' ('+NEWEV[g].length+')</div>';NEWEV[g].forEach(function(k){h+=btn(k)})}
+ h+='<div class="sp"><button data-sp="1" class="cur">1x</button><button data-sp=".5">.5x</button><button data-sp=".25">.25x</button></div>';
+ h+='<button data-a="rep" style="--c:#6fe3f0">&#8635; replay</button>';
+ h+='<label><input type="checkbox" id="dQ"> show the question</label>';
+ h+='<button data-a="home" style="--c:#9fd6ea">&larr; home</button>';
+ h+='<div class="nt">Nothing here is saved to your score or mistake book.</div>';
+ d.innerHTML=h;document.body.appendChild(d);
+ var sb=document.createElement('button');sb.id='dShow';sb.textContent='animations';sb.addEventListener('click',function(){d.classList.add('on');sb.classList.remove('on')});document.body.appendChild(sb);
+ d.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+  if(b.dataset.k)demoRun(b.dataset.k);
+  else if(b.dataset.sp){SLOW=parseFloat(b.dataset.sp);[].forEach.call(d.querySelectorAll('[data-sp]'),function(x){x.classList.toggle('cur',x===b)})}
+  else if(b.dataset.a==='rep'){if(demoCur)demoRun(demoCur)}
+  else if(b.dataset.a==='home')demoExit();
+  else if(b.dataset.a==='hide'){d.classList.remove('on');$('dShow').classList.add('on')}});
+ $('dQ').addEventListener('change',function(){SHOWQ=this.checked})}
+function demoEnter(){DEMO=true;demoBuild();$('demo').classList.add('on');$('start').classList.add('off')}
+function demoExit(){DEMO=false;SLOW=1;demoCur=null;$('demo').classList.remove('on');$('dShow').classList.remove('on');save=load();home()}
+if(/[?&]demo/.test(location.search))setTimeout(demoEnter,0);
+
+showHome();
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+window.MN={demo:function(k){DEMO=true;demoRun(k)},tick:tick,draw:draw,bank:BANK,force:function(l,k){if(k)FORCE[l]=k;else delete FORCE[l]},clearForce:function(){FORCE={}},get state(){return D},get cam(){return cam},get ev(){return E},get fx(){return fx},get save(){return save},start:startDive,buildStages:buildStages,EVI:EVI,props:props};
+})();
+</script>
+</body>
+</html>
