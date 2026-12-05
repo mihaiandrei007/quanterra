@@ -1176,7 +1176,7 @@ function fishBadge(t){if(!t)return;var f=TIERS[t],e=$('fishb');e.innerHTML='<div
 on('cnext',function(){if(!S||!S.done)return;var s=cs0();
  if(D.kind==='demo'){$('card').className='card';S=null;return}
  if(D.pi+1<s.probs.length){D.pi++;$('card').className='card';S=null;setTimeout(showCard,380);return}
- $('card').className='card';clearStageFx();if(D.si+1>=D.stages.length){endDive()}else{goStage(D.si+1)}});
+ $('card').className='card';S=null;clearStageFx();if(D.si+1>=D.stages.length){endDive()}else{goStage(D.si+1)}});
 
 function endDive(){
  var okAll=D.res.every(function(r){return r.ok&&r.clean}),bonus=0;
