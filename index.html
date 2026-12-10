@@ -125,8 +125,12 @@ button,input{font-family:var(--px)}
 .rrch{display:flex;gap:10px;justify-content:center;margin:4px 0 12px}
 .ch{width:34px;height:34px;border-radius:50%;border:3px solid #9fd6ea;background:#0b2a44}
 .ch.used{background:#16384f;border-color:#4a7c96}
-.ch.hit{background:#ff7a9a;border-color:#fff}
+.ch.hit{background:#ff7a9a;border-color:#fff;animation:rrhit .5s}
+.rrch.bang{animation:rrshake .4s}
+@keyframes rrhit{0%{transform:scale(1.9)}100%{transform:scale(1)}}
+@keyframes rrshake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
 .rri{margin:0 0 10px;text-align:center;font-size:24px;color:var(--mute);letter-spacing:1px}
+#ctext:empty{display:none}
 #demo{position:fixed;left:8px;top:8px;z-index:50;width:176px;max-height:calc(100% - 16px);overflow:auto;background:rgba(6,17,28,.92);border:2px solid #4aa3c7;padding:8px;display:none;flex-direction:column;gap:5px;font-family:var(--px)}
 #demo.on{display:flex}
 #demo h3{margin:0 0 2px;font-weight:400;font-size:24px;letter-spacing:2px;color:#fff}
@@ -191,7 +195,7 @@ button,input{font-family:var(--px)}
   <div id="rr" hidden>
     <div class="rrch" id="rrCh"></div>
     <p class="rri" id="rrInfo"></p>
-    <div class="row" id="rrBtns"><button id="rrPull" class="pxbtn gold">Pull the trigger</button><button id="rrStop" class="pxbtn">Walk away</button></div>
+    <div class="row" id="rrBtns"><button id="rrPull" class="pxbtn gold">Pull</button><button id="rrStop" class="pxbtn">Walk away</button></div>
     <div id="rrMsg" class="msg"></div>
     <button id="rrGo" class="pxbtn gold wide" hidden>Face the question</button>
   </div>
@@ -346,7 +350,7 @@ var SND=(function(){
   wreck:function(t){bell(t,147,.08,3);bell(t+1,110,.05,3)},
   legend:function(t){[196,247,294,392].forEach(function(f){tone('sine',f,f,t,3.6,.05,{a:1.5})})},
   blackjack:function(t){[0,.18,.36].forEach(function(d){noise('bandpass',2200,2600,t+d,.08,.07,{q:1.5,a:.005})})},
-  roulette:function(t){var i,d=[0,.07,.14,.22,.31,.41,.52,.65,.8,.98,1.2,1.5,1.85];for(i=0;i<d.length;i++){noise('bandpass',2600,2000,t+d[i],.05,.08,{q:2,a:.002});tone('sine',200,110,t+d[i],.06,.04,{a:.003})}tone('sine',150,60,t+2,.25,.07,{a:.005})},
+  roulette:function(t){noise('bandpass',500,2400,t,.7,.12,{q:1.2,a:.1});var i,d=[0,.07,.14,.22,.31,.41,.52,.65,.8,.98,1.2,1.5,1.85];for(i=0;i<d.length;i++){noise('bandpass',2600,2000,t+d[i],.05,.08,{q:2,a:.002});tone('sine',200,110,t+d[i],.06,.04,{a:.003})}tone('sine',150,60,t+2,.25,.07,{a:.005})},
   leviathan:function(t){tone('sine',260,380,t+.7,1.6,.04,{a:.5});tone('sine',380,200,t+2.2,1.7,.04,{a:.4})},
   swordfish:function(t){noise('bandpass',700,3200,t,.28,.22,{q:1.2,a:.02});bell(t+.26,hz(96),.08,1.2)},
   jelly:function(t){var i,d=[.1,.35,.5,.95,1.2,1.3];tone('sine',220,226,t,2.4,.03,{a:.4});for(i=0;i<d.length;i++)tone('sawtooth',rand(900,1500),rand(120,260),t+d[i],.09,.06,{lp:2500,a:.003})},
@@ -1175,15 +1179,49 @@ EVF.blackjack={
    ctx.restore()}
   if(t>1.1&&t<2.3&&Math.random()<.4)sparks.push({x:c.x+(Math.random()-.5)*60,y:c.y-40,vx:(Math.random()-.5)*20,vy:8+Math.random()*12,life:.8,c:Math.random()<.5?'#6fe39a':'#ffffff'})}};
 
-/* ----- russian roulette intro (a real game event, see showRR in src.html) ----- */
+/* ----- russian roulette intro: a pixel revolver spins in, the cylinder whirls and clicks ----- */
+var GUN=[[3,3,12,7,'#6b7686'],[5,1,10,4,'#9aa3b2'],[5,1,10,1,'#cfd6e0'],[14,2,15,3,'#9aa3b2'],[14,2,15,1,'#cfd6e0'],[28,0,2,2,'#4a5568'],
+ [2,0,3,2,'#4a5568'],[1,2,3,2,'#4a5568'],[8,10,1,3,'#4a5568'],[8,12,6,1,'#4a5568'],[13,10,1,3,'#4a5568'],[10,10,1,2,'#cfd6e0'],
+ [2,9,5,4,'#8a5a2b'],[1,13,5,3,'#8a5a2b'],[0,16,5,2,'#8a5a2b'],[3,10,1,5,'#5a3a1b']];
+function outC(x){return 1-Math.pow(1-clamp(x,0,1),3)}
 EVF.roulette={
- upd:function(E){var t=E.t;if(t>=1.9&&!E.f1){E.f1=1;flash(.18,'255,122,154')}},
- front:function(E){var t=E.t,c=subC(),cx=c.x,cy=c.y-40,i,an,hx,hy,al=t>2.3?clamp(1-(t-2.3)/.5,0,1):1,u=EASE(t/.4),ang=Math.PI*7*EASE(clamp(t/1.9,0,1));
-  al*=u;glow(cx,cy,34,'255,122,154',.3*al);
-  ctx.globalAlpha=al*.9;ctx.fillStyle='#16384f';ctx.fillRect(Math.round(cx-14),Math.round(cy-14),28,28);ctx.globalAlpha=1;
-  for(i=0;i<24;i++){an=i/24*Math.PI*2;rc(cx+Math.cos(an)*17-1,cy+Math.sin(an)*17-1,3,3,'#9aa3b2',al)}
-  for(i=0;i<6;i++){an=ang+i/6*Math.PI*2;hx=cx+Math.cos(an)*9;hy=cy+Math.sin(an)*9;rc(hx-2,hy-2,5,5,'#0b1a2a',al);if(i===0&&t>1.2)rc(hx-1,hy-1,3,3,'#ffd23f',al)}
-  rc(cx-2,cy-2,4,4,'#cfd6e0',al)}};
+ upd:function(E){var t=E.t;if(t>=1.75&&!E.f1){E.f1=1;flash(.22,'255,122,154');shake(4)}},
+ front:function(E){var t=E.t,c=subC(),i,g,al=t>2.4?clamp(1-(t-2.4)/.4,0,1):clamp(t/.15,0,1),
+  dx=150*(1-outC(t/.9)),ang=-Math.PI*4*(1-outC(t/1.45)),ph=34*outC(t/1.7),x0=6,k;
+  if(t>=1.75)ang-=.4*Math.exp(-(t-1.75)*9);
+  glow(c.x,c.y-34,46,'255,122,154',.28*al);
+  ctx.save();ctx.globalAlpha=al;ctx.translate(Math.round(c.x+dx),Math.round(c.y-34));ctx.rotate(ang);ctx.scale(2,2);ctx.translate(-14,-8);
+  for(i=0;i<GUN.length;i++){g=GUN[i];ctx.fillStyle=g[4];ctx.fillRect(g[0],g[1],g[2],g[3])}
+  ctx.fillStyle='#9aa3b2';ctx.fillRect(6,3,8,6);ctx.fillStyle='#cfd6e0';ctx.fillRect(6,3,8,1);
+  ctx.save();ctx.beginPath();ctx.rect(6,3,8,6);ctx.clip();ctx.fillStyle='#16384f';
+  for(k=0;k<5;k++)ctx.fillRect(6+((k*2+ph)%10)-1,3,1,6);
+  ctx.restore();
+  ctx.restore();
+  if(t>1.7&&t<1.85)for(i=0;i<3;i++)sparks.push({x:c.x+26+i*3,y:c.y-40+i*4,vx:20+Math.random()*30,vy:-10+Math.random()*20,life:.35,c:i%2?'#ffd23f':'#ffffff'})}};
+
+/* ----- russian roulette, interactive part: a big revolver on the canvas that reacts to every pull ----- */
+function rrGun(R){
+ var an=R.an,at=an?T-an.t0:0,sl=outC((T-R.t0)/.6),out=R.out?clamp((T-R.out)/.5,0,1):0,S,
+  cx=W/2,cy,al=(1-out)*clamp(sl*1.6,0,1),ang=-.12+(1-sl)*.8,dx=(1-sl)*-90,kick=0,fl=0,hm=0,i,g,k;
+ var cr=$('card').getBoundingClientRect(),vr=cv.getBoundingClientRect(),ct=cr.height>20&&vr.height?clamp((cr.top-vr.top)*H/vr.height,H*.3,H):H*.7,top0=H*.2;
+ S=Math.max(.8,Math.min(3.2,W/48,(ct-top0)/21));cy=(top0+ct)/2+Math.sin(T*2)*1.2+out*H*.42;
+ R.pd+=(R.ph-R.pd)*Math.min(1,(T-R.lt)*12);R.lt=T;
+ if(an){if(!an.fx){an.fx=1;
+   if(an.k==='bang'){for(i=0;i<16;i++)sparks.push({x:cx+S*14,y:cy-S*6,vx:20+Math.random()*60,vy:-30+Math.random()*50,life:.5+Math.random()*.4,c:i%3?'#ffd23f':'#ff9a4a'});
+    for(i=0;i<8;i++)sparks.push({x:cx+S*10+Math.random()*8,y:cy-S*8,vx:5+Math.random()*25,vy:-30-Math.random()*20,life:1.1,c:'#9aa3b2'})}
+   else for(i=0;i<5;i++)sparks.push({x:cx-S*4,y:cy-S*6,vx:-10+Math.random()*20,vy:-24-Math.random()*16,life:.4,c:'#ffffff'})}
+  if(an.k==='bang'){kick=Math.exp(-at*7);ang-=.55*kick;dx-=9*kick;fl=at<.4?1-at/.4:0}
+  else hm=at<.12?at/.12:Math.max(0,1-(at-.12)/.15)}
+ ctx.save();ctx.globalAlpha=al;ctx.translate(Math.round(cx+dx),Math.round(cy));ctx.rotate(ang);ctx.scale(S,S);ctx.translate(-14,-8);
+ for(i=0;i<GUN.length;i++){if(i===6||i===7)continue;g=GUN[i];ctx.fillStyle=g[4];ctx.fillRect(g[0],g[1],g[2],g[3])}
+ ctx.fillStyle='#9aa3b2';ctx.fillRect(6,3,8,6);ctx.fillStyle='#cfd6e0';ctx.fillRect(6,3,8,1);
+ ctx.save();ctx.beginPath();ctx.rect(6,3,8,6);ctx.clip();ctx.fillStyle='#16384f';
+ for(k=0;k<5;k++)ctx.fillRect(6+((k*2+R.pd)%10)-1,3,1,6);ctx.restore();
+ ctx.save();ctx.translate(4,4);ctx.rotate(hm*.9);ctx.translate(-4,-4);ctx.fillStyle='#4a5568';ctx.fillRect(2,0,3,2);ctx.fillRect(1,2,3,2);ctx.restore();
+ if(fl>0){ctx.globalAlpha=al*fl;ctx.fillStyle='#fff2a8';ctx.fillRect(30,-3,7,10);ctx.fillStyle='#ffd23f';ctx.fillRect(30,-1,13,6);ctx.fillStyle='#ff9a4a';ctx.fillRect(33,0,19,4)}
+ ctx.restore();
+ txt('x'+RRM[Math.min(R.k,4)],cx,cy-S*13,12,'#ffd23f',al);
+ if(an&&at<.9){if(an.k==='bang')txt('BANG!',cx+S*6,cy-S*19-at*6,16+Math.max(0,.3-at)*40,'#ff7a9a',clamp(1-at/.9,0,1));else txt('click',cx+S*2,cy-S*19-at*8,11,'#cfd6e0',clamp(1-at/.7,0,1))}}
 
 function fxEnd(E){shake(0);fx.flick=0;sub.rot=0;sub.dx=0;sub.dy=0;sub.sc=1;cs=1;var f=EVF[E.k];f&&f.end&&f.end(E)}
 function clearStageFx(){fx.darkT=0;fx.aurT=0;fx.redT=0;leaveProps()}
@@ -1227,6 +1265,7 @@ function draw(dt){
  ctx.save();ctx.translate(Math.round(sc.x),Math.round(by+6));ctx.rotate(tilt*.08+sub.rot);if(sub.sc!==1)ctx.scale(sub.sc,sub.sc);ctx.translate(-11,-6);spr(SPR.sub,0,0,false);
  var pf=Math.floor(T*14)%2;ctx.fillStyle='#8a5a2b';ctx.fillRect(0,pf?4:5,2,pf?5:3);ctx.restore();
  if(E&&EVF[E.k].front)EVF[E.k].front(E);
+ if(RR&&RR.vis&&!(RR.out&&T-RR.out>.7))rrGun(RR);
  var rate=3+Math.abs(vel)*.08;if(!RM&&Math.random()<rate*dt&&cam>-5)bubbles.push({x:sc.x-10+Math.random()*3,wy:cam+sc.y-SY-3,r:Math.random()<.35?2:1,v:14+Math.random()*16,ph:Math.random()*6.28});
  for(i=bubbles.length-1;i>=0;i--){var b=bubbles[i];b.wy-=b.v*dt;var sy2=b.wy-cam+SY;if(b.wy<0||sy2<-4){bubbles.splice(i,1);continue}ctx.fillStyle='rgba(216,243,255,.85)';ctx.fillRect(Math.round(b.x+Math.sin(T*3+b.ph)*1.5),Math.round(sy2),b.r,b.r)}
  if(bubbles.length>110)bubbles.splice(0,bubbles.length-110);
@@ -1330,20 +1369,20 @@ on('bjGo',function(){$('bj').hidden=true;showCard()});
 var RR=null,RRM=[1,1.5,2,3,4];
 function rrRender(){var r=RR,h='',i;for(i=0;i<6;i++)h+='<div class="ch'+(i<r.k?(r.hit&&i===r.k-1?' hit':' used'):'')+'"></div>';$('rrCh').innerHTML=h;
  if(r.live){var left=6-r.k;$('rrInfo').textContent='Question now: x'+RRM[r.k]+'  ·  next pull: 1 in '+left+', then x'+RRM[r.k+1]}}
-function showRR(){var r=RR={bullet:Math.floor(Math.random()*6),k:0,live:true,hit:false},i=EVI.roulette,card=$('card');S=null;
+function showRR(){var r=RR={bullet:Math.floor(Math.random()*6),k:0,live:true,hit:false,vis:1,t0:T,ph:0,pd:0,lt:T,an:null,out:0},i=EVI.roulette,card=$('card');S=null;
  cs0().tagx='';card.style.setProperty('--c',i.c);card.className='card up ev';$('etag').hidden=false;$('etag').textContent='RUSSIAN ROULETTE';$('cchip').textContent='one bullet \u00b7 six chambers';
- $('ctext').textContent='One of six chambers holds the bullet. Every safe pull raises the points of your question (up to x4). A hit costs you points and you play a normal question.';
+ $('ctext').textContent='';
  $('chints').innerHTML='';$('csol').hidden=true;$('cnext').hidden=true;$('crow').hidden=true;$('cbtns').hidden=true;$('betrow').hidden=true;$('cmsg').textContent='';$('bj').hidden=true;
  $('rrMsg').textContent='';$('rrMsg').className='msg';$('rr').hidden=false;$('rrBtns').hidden=false;$('rrGo').hidden=true;$('rrStop').textContent='Walk away';rrRender()}
-function rrDone(hit){var r=RR,s=cs0(),L=s.lvl,pen,note='';r.live=false;$('rrBtns').hidden=true;$('rrInfo').textContent='';
+function rrDone(hit){var r=RR,s=cs0(),L=s.lvl,pen,note='';r.live=false;r.out=T+(hit?1:0);$('rrBtns').hidden=true;$('rrInfo').textContent='';
  if(hit){pen=Math.min(D.score,Math.max(30,Math.round(D.score*.25/10)*10));note=loseScore(pen,'bullet');s.mult=1;s.tagx='bang';shake(14);flash(.5,'255,122,154');SND.sfx('bad');$('rrMsg').textContent='BANG'+note+' \u00b7 a normal question, x1.';$('rrMsg').className='msg err'}
  else{s.mult=RRM[r.k];s.tagx=r.k?'survived x'+r.k:'walked away';$('rrMsg').textContent=(r.k?'Click... safe. ':'You walked away. ')+'Your question is worth x'+RRM[r.k]+' points.';$('rrMsg').className='msg good';SND.sfx('ok',{tier:'neob',l:L})}
  s.noHints=false;$('rrGo').hidden=false}
-on('rrPull',function(){var r=RR;if(!r||!r.live)return;var pos=r.k;r.k++;r.hit=pos===r.bullet;rrRender();
- if(r.hit){SND.sfx('rrbang');setTimeout(function(){if(RR===r)rrDone(true)},350)}
+on('rrPull',function(){var r=RR;if(!r||!r.live)return;var pos=r.k;r.k++;r.hit=pos===r.bullet;r.ph+=8;r.an={k:r.hit?'bang':'click',t0:T,fx:0};rrRender();
+ if(r.hit){SND.sfx('rrbang');var ch=$('rrCh');ch.classList.remove('bang');void ch.offsetWidth;ch.classList.add('bang');setTimeout(function(){if(RR===r)rrDone(true)},350)}
  else{SND.sfx('rrclick');if(r.k>=4)setTimeout(function(){if(RR===r)rrDone(false)},500);else $('rrStop').textContent='Take x'+RRM[r.k]+' and go'}});
 on('rrStop',function(){if(RR&&RR.live)rrDone(false)});
-on('rrGo',function(){$('rr').hidden=true;RR=null;showCard()});
+on('rrGo',function(){$('rr').hidden=true;if(RR)RR.vis=0;RR=null;showCard()});
 function showBet(){var s=cs0(),amt=Math.min(200,Math.floor(D.score/10)*10);S=null;
  if(amt<50){s.bet=0;showCard();return}
  s.betAmt=amt;var card=$('card'),i=EVI.double;card.style.setProperty('--c',i.c);card.className='card up ev';
