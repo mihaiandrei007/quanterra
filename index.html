@@ -175,7 +175,7 @@ button,input{font-family:var(--px)}
   <div class="bottom">
     <p class="stats" id="sStats"></p>
     <button id="bGo" class="pxbtn gold big">Dive in</button>
-    <div class="links"><button id="bFree" class="lnk">free dive</button><button id="bBook" class="lnk">mistake book</button><button id="bRed" class="lnk red">red sea</button><button class="lnk sndb"></button></div>
+    <div class="links"><button id="bFree" class="lnk">free dive</button><button id="bBook" class="lnk">mistake book</button><button id="bRed" class="lnk red">red sea</button><a id="bEvo" class="lnk" target="_blank" rel="noopener noreferrer" hidden>evolution</a><button class="lnk sndb"></button></div>
     <p class="redl" id="sRed"></p>
   </div>
 </section>
@@ -428,12 +428,26 @@ var SND=(function(){
 /* ---------- save ---------- */
 var DEMO=false,SLOW=1,SHOWQ=false;
 var save=load();
-function fresh(){return{streak:0,lastDay:'',best:0,done:{},mistakes:[],seen:{},dives:0,ev:{},log:[]}}
+function fresh(){return{streak:0,lastDay:'',best:0,done:{},mistakes:[],seen:{},dives:0,ev:{},log:[],up:0}}
 function load(){try{var j=JSON.parse(localStorage.getItem(LS));if(j&&typeof j==='object'){var f=fresh();for(var k in f){if(j[k]!==undefined)f[k]=j[k]}return f}}catch(e){}return fresh()}
 function persist(){if(DEMO)return;try{localStorage.setItem(LS,JSON.stringify(save))}catch(e){}}
 function dayKey(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function diveNo(){var n=new Date();return Math.max(1,Math.floor((new Date(n.getFullYear(),n.getMonth(),n.getDate())-LAUNCH)/864e5)+1)}
 function byId(id){for(var i=0;i<BANK.length;i++)if(BANK[i].id===id)return BANK[i];return null}
+
+/* ---------- private log ----------
+ Only on a device paired by opening the game once with #nuc=<address in the house>,<key>: each answer is also sent to that computer.
+ Everyone else: LINK is null, nothing extra is stored and nothing leaves the browser. */
+var LINK=null,linkBusy=false;
+(function(){var K='quanterra-link',m=/^#nuc=((?:10|127|192\.168|172\.(?:1[6-9]|2\d|3[01]))(?:\.\d{1,3}){2,3}:\d{2,5}),([\w-]{8,64})$/.exec(location.hash);
+ try{LINK=JSON.parse(localStorage.getItem(K)||'null');if(m){LINK={u:m[1],k:m[2],d:LINK&&LINK.d||Math.random().toString(36).slice(2,8)};localStorage.setItem(K,JSON.stringify(LINK));history.replaceState(null,'',location.pathname+location.search)}}catch(e){}})();
+function linkSync(){if(!LINK||linkBusy||DEMO)return;var L=save.log,part=L.slice(save.up,save.up+200),q={};if(!part.length)return;linkBusy=true;
+ part.forEach(function(e){var p=byId(e.i);if(p)q[e.i]=[p.topic,p.text,p.sol]});
+ var ac=new AbortController(),tm=setTimeout(function(){ac.abort()},60000);
+ fetch('http://'+LINK.u+'/raspunsuri',{method:'POST',signal:ac.signal,headers:{'content-type':'application/json','x-key':LINK.k},body:JSON.stringify({d:LINK.d,r:part,q:q})})
+  .then(function(r){if(!r.ok)throw 0;save.up=save.log.indexOf(part[part.length-1])+1;persist();return true}).catch(function(){return false})
+  .then(function(ok){clearTimeout(tm);linkBusy=false;linkLbl();if(ok)linkSync()})}
+function linkLbl(){var a=$('bEvo'),n=(save.log||[]).length-save.up;a.hidden=!LINK;if(LINK){a.href='http://'+LINK.u+'/?k='+LINK.k;a.textContent='evolution'+(n>0?' ('+n+' to send)':'')}}
 
 /* ---------- pools ---------- */
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -1491,7 +1505,7 @@ function shieldUpd(){var h='';for(var i=0;i<(D?D.shield:0);i++)h+=sprSVG(SPR.shi
 function showHome(){var n=dayKey(),done=save.done[n],seen=Object.keys(save.ev||{}).length;
  $('sStats').innerHTML=save.dives?'streak <b>'+save.streak+'</b> &nbsp;·&nbsp; best <b>'+save.best+'</b>'+(seen?' &nbsp;·&nbsp; creatures <b>'+seen+'</b>/15':''):'7 levels &nbsp;·&nbsp; no timer';
  $('bGo').textContent=done?'Free dive':'Dive in';$('bGo').dataset.mode=done?'free':'daily';
- $('bFree').style.display=done?'none':'';$('bBook').textContent='mistake book'+(save.mistakes.length?' ('+save.mistakes.length+')':'');$('sRed').textContent=(save.log||[]).length>=5?'red sea · '+redSub():''}
+ $('bFree').style.display=done?'none':'';$('bBook').textContent='mistake book'+(save.mistakes.length?' ('+save.mistakes.length+')':'');$('sRed').textContent=(save.log||[]).length>=5?'red sea · '+redSub():'';linkLbl()}
 function on(id,fn){$(id).addEventListener('click',fn)}
 function cs0(){return D.stages[D.si]}
 function cp(){return D.stages[D.si].probs[D.pi]}
@@ -1518,7 +1532,7 @@ function setCardHead(){var s=cs0(),p=cp(),tag=$('etag'),card=$('card');
  if(s.ev){var i=EVI[s.ev];tag.hidden=false;tag.textContent=i.t.replace('!','')+(s.probs.length>1?'  '+(D.pi+1)+'/'+s.probs.length:'')+(s.bet?'  ·  bet '+s.bet:'')+(s.tagx?'  ·  '+s.tagx:'');card.style.setProperty('--c',i.c);card.className='card up ev'}
  else{tag.hidden=true;card.className='card up'}
  $('cchip').textContent=p.topic+(D.kind==='red'&&SKN[p.sk]&&SKN[p.sk]!==p.topic?' · '+SKN[p.sk]:'');$('ctime').hidden=D.kind!=='red';$('ctime').textContent='0:00'}
-function showCard(){var s=cs0(),p=cp();SND.tenseLevel(s.probs.length>1?D.pi/(s.probs.length-1):.5);S={hints:0,wrong:0,done:false,armed:false,lastAtk:0,t0:performance.now(),away:0,hid:document.hidden?performance.now():0};$('bj').hidden=true;
+function showCard(){var s=cs0(),p=cp();SND.tenseLevel(s.probs.length>1?D.pi/(s.probs.length-1):.5);S={hints:0,wrong:0,tries:[],ht:[],done:false,armed:false,lastAtk:0,t0:performance.now(),away:0,hid:document.hidden?performance.now():0};$('bj').hidden=true;
  setCardHead();$('ctext').textContent=p.text;$('chints').innerHTML='';
  var inp=$('cin');inp.value='';inp.disabled=false;$('cmsg').textContent='';$('cmsg').className='msg';$('csol').hidden=true;$('cnext').hidden=true;$('betrow').hidden=true;
  $('crow').hidden=false;$('cbtns').hidden=false;$('cgive').textContent="I don't know";hintBtn();
@@ -1587,7 +1601,7 @@ function showBet(){var s=cs0(),amt=Math.min(200,Math.floor(D.score/10)*10);S=nul
 on('bBet',function(){var s=cs0();s.bet=s.betAmt;showCard()});
 on('bSafe',function(){var s=cs0();s.bet=0;s.ev=null;showCard()});
 function hintBtn(){var s=cs0(),p=cp(),b=$('chint');if(s.noHints||S.hints>=p.hints.length){b.hidden=true}else{b.hidden=false;b.textContent='hint '+(S.hints+1)+'/'+p.hints.length+(s.free&&S.hints<s.free?' (free)':'')}}
-on('chint',function(){var s=cs0(),p=cp();if(!S||S.done||s.noHints||S.hints>=p.hints.length)return;var li=document.createElement('li');li.textContent='Hint '+(S.hints+1)+': '+p.hints[S.hints];if(D.kind==='red')monAttack(6,'hint');$('chints').appendChild(li);S.hints++;hintBtn();SND.sfx('hint')});
+on('chint',function(){var s=cs0(),p=cp();if(!S||S.done||s.noHints||S.hints>=p.hints.length)return;var li=document.createElement('li');li.textContent='Hint '+(S.hints+1)+': '+p.hints[S.hints];if(D.kind==='red')monAttack(6,'hint');$('chints').appendChild(li);S.hints++;S.ht.push(Math.round(curT()));hintBtn();SND.sfx('hint')});
 
 function parseAns(raw){var s=String(raw).trim().toLowerCase().replace(/−/g,'-').replace(/\s+/g,'').replace(/,/g,'.');if(!s)return NaN;
  var m=s.match(/^([-+]?\d+(?:\.\d+)?)(%)?$/);if(m){var v=parseFloat(m[1]);return m[2]?v/100:v}
@@ -1597,7 +1611,7 @@ function same(p,v){return p.kind==='int'?Math.abs(v-p.ans)<1e-9:Math.abs(v-p.ans
 function msg(t,c){var m=$('cmsg');m.textContent=t;m.className='msg '+(c||'')}
 function check(){if(!S||S.done)return;var p=cp(),v=parseAns($('cin').value);
  if(isNaN(v)){msg('Enter a number: 1/8, 0.125 or 12.5%','err');return}
- if(same(p,v)){finish(true)}else{S.wrong++;if(D.kind==='red')monAttack(15,'wrong');var c=$('card');c.classList.remove('bad');void c.offsetWidth;c.classList.add('bad');SND.sfx('wrong');
+ if(same(p,v)){finish(true)}else{S.wrong++;if(S.tries.length<8)S.tries.push($('cin').value.trim().slice(0,24));if(D.kind==='red')monAttack(15,'wrong');var c=$('card');c.classList.remove('bad');void c.offsetWidth;c.classList.add('bad');SND.sfx('wrong');
   msg(S.wrong>=2?(cs0().noHints?'Still not. Take your time.':'Still not. A hint can help.'):'Not quite. Recount and try again.','err')}}
 on('cok',check);$('cin').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();check()}});
 $('cin').addEventListener('input',function(){if($('cmsg').classList.contains('err'))msg('')});
@@ -1616,7 +1630,8 @@ function finish(ok){var s=cs0(),p=cp(),last=D.pi+1>=s.probs.length,tq=Math.min(9
  if(!ok&&s.penalty)note+=loseScore(s.penalty,'grab');
  if(ok&&last&&s.ev==='chest'){D.shield++;shieldUpd();note+=' · shield gained'}
  if(last&&ok&&BADGE[s.ev]&&s.okc===s.probs.length)tier=BADGE[s.ev];
- if(!DEMO&&D.kind!=='demo'){save.log=save.log||[];save.log.push({i:p.id,s:p.sk||'prob',l:p.lvl,t:Math.round(tq),ok:ok?1:0,h:S.hints,w:S.wrong});if(save.log.length>600)save.log.splice(0,save.log.length-600)}
+ if(!DEMO&&D.kind!=='demo'){save.log=save.log||[];var le={i:p.id,s:p.sk||'prob',l:p.lvl,t:Math.round(tq),ok:ok?1:0,h:S.hints,w:S.wrong},cap=LINK?5000:600;if(LINK){le.a=Date.now();le.k=D.kind;if(s.ev)le.e=s.ev;if(S.ht.length)le.ht=S.ht;if(S.tries.length)le.x=S.tries}
+  save.log.push(le);if(save.log.length>cap){save.up=Math.max(0,save.up-(save.log.length-cap));save.log.splice(0,save.log.length-cap)}setTimeout(linkSync,0)}
  if(D.kind==='red'){note+=' · '+mmss(tq);var m=D.mon;
   if(ok&&m){var crit=tq<atkP(p.lvl)/2&&S.wrong===0&&S.hints===0;m.torp=T;SND.sfx('torp');
    if(crit){D.hull=Math.min(100,D.hull+15);note+=' · CRITICAL, hull +15';pts+=100;D.score+=100}
@@ -1721,7 +1736,7 @@ function demoEnter(){DEMO=true;demoBuild();$('demo').classList.add('on');$('star
 function demoExit(){SND.calm(true);DEMO=false;SLOW=1;demoCur=null;$('demo').classList.remove('on');$('dShow').classList.remove('on');save=load();home()}
 if(/[?&]demo/.test(location.search))setTimeout(demoEnter,0);
 
-showHome();
+showHome();linkSync();window.addEventListener('online',linkSync);
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
 window.MN={demo:function(k){DEMO=true;demoRun(k)},tick:tick,draw:draw,bank:BANK,force:function(l,k){if(k)FORCE[l]=k;else delete FORCE[l]},clearForce:function(){FORCE={}},get state(){return D},get cam(){return cam},get ev(){return E},get fx(){return fx},get save(){return save},get S(){return S},start:startDive,buildStages:buildStages,skillTable:skillTable,parseAns:parseAns,same:same,EVI:EVI,props:props};
 })();
